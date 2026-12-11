@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>WebSocket on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/WebSocket/</link>
+		<description>Recent content in WebSocket on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Sun, 27 Sep 2020 11:32:15 +0800</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/WebSocket/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>WebSocket Implemention With Go</title>
+				<link>https://www.yeqown.xyz/2020/09/27/WebSocket-Implemention-With-Go/</link>
+				<pubDate>Sun, 27 Sep 2020 11:32:15 +0800</pubDate>
+				<guid>https://www.yeqown.xyz/2020/09/27/WebSocket-Implemention-With-Go/</guid>
+				<description>&lt;h3 id=&#34;什么是ws协议&#34;&gt;什么是WS协议&lt;a class=&#34;anchor&#34; href=&#34;#%e4%bb%80%e4%b9%88%e6%98%afws%e5%8d%8f%e8%ae%ae&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;The WebSocket Protocol enables two-way communication between a client&#xA;running untrusted code in a controlled environment to a remote host&#xA;that has opted-in to communications from that code.  The security&#xA;model used for this is the origin-based security model commonly used&#xA;by web browsers.  The protocol consists of an opening handshake&#xA;followed by basic message framing, layered over TCP.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;The goal of this technology is to provide a mechanism for browser-based&#xA;applications that need two-way communication with servers that does&#xA;not rely on opening multiple HTTP connections (e.g., using XMLHttpRequest or &lt;code&gt;&amp;lt;iframe&amp;gt;&lt;/code&gt;s and long.polling). -  摘自 RFC6455 Abstract.&lt;/p&gt;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+	</channel>
+</rss>

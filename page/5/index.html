@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://www.yeqown.xyz/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="Yeqown">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="website">
+
+
+	<meta itemprop="name" content="Yeqown">
+	<meta itemprop="datePublished" content="2026-12-09T00:00:00+00:00">
+	<meta itemprop="dateModified" content="2026-12-09T00:00:00+00:00">
+
+<title>Yeqown | Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://www.yeqown.xyz/">
+<link rel="stylesheet" href="/book.min.747d59b3b4fccae991d61d87946c255347327c9618e6dd6ef3c371dc3d6a41a6.css" integrity="sha256-dH1Zs7T8yumR1h2HlGwlU0cyfJYY5t1u88Nx3D1qQaY=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.928812a21d4953b4d7d0fdee7ba4170a5c2300f86a1751bc4f78c9a057f766ae.js" integrity="sha256-kogSoh1JU7TX0P3ue6QXClwjAPhqF1G8T3jJoFf3Zq4=" crossorigin="anonymous"></script>
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  <meta name="referrer" content="no-referrer-when-downgrade"><link rel="alternate" type="application/rss+xml" href="https://www.yeqown.xyz/index.xml" title="Yeqown" />
+
+  
+  <link rel="stylesheet" href="/journal.min.3c0604fa7beaf8d8d5160edaf4791f04c2304a5bdf6fbd7f3f6e054112fb04fa.css">
+	<meta name="generator" content="Hugo 0.172.0">
+</head>
+<body dir="ltr" class="book-kind-home book-type-page">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a href="/">Yeqown</a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>Yeqown</h3>
+
+  <label for="toc-control">
+    
+  </label>
+</div>
+
+
+  
+ 
+      </header>
+
+      
+      
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2020/01/21/gin%E6%BA%90%E7%A0%81%E7%AE%80%E8%A6%81%E5%88%86%E6%9E%90/">Gin源码简要分析</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>January 21, 2020</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/Gin/">Gin</a>, 
+      <a href="/tags/Golang/">Golang</a>, 
+      <a href="/tags/%E8%B7%AF%E7%94%B1/">路由</a>, 
+      <a href="/tags/%E4%B8%AD%E9%97%B4%E4%BB%B6/">中间件</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>简单介绍gin源码，主要是路由和中间件的相关绑定使用流程，以及Context设计，但是不包括render</p>
+        
+        
+        <a class="journal-read" href="/2020/01/21/gin%E6%BA%90%E7%A0%81%E7%AE%80%E8%A6%81%E5%88%86%E6%9E%90/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2020/01/17/%E8%AE%B0%E4%B8%80%E6%AC%A1%E6%8E%92%E6%9F%A5gRPC%E4%BD%BF%E7%94%A8%E4%B8%8D%E5%BD%93%E5%AF%BC%E8%87%B4%E7%9A%84goroutine%E6%B3%84%E6%BC%8F/">一次gRPC使用不当导致goroutine泄漏排查记录</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>January 17, 2020</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/gRPC/">GRPC</a>, 
+      <a href="/tags/Golang/">Golang</a>, 
+      <a href="/tags/pprof/">Pprof</a>, 
+      <a href="/tags/%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F/">内存泄漏</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>从接口超时和内存上涨追到 gRPC 客户端，用 pprof 对照堆与 goroutine 堆栈，定位业务错误反复触发建连的问题，再用修复前后的协程数量验证结果。</p>
+        
+        
+        <a class="journal-read" href="/2020/01/17/%E8%AE%B0%E4%B8%80%E6%AC%A1%E6%8E%92%E6%9F%A5gRPC%E4%BD%BF%E7%94%A8%E4%B8%8D%E5%BD%93%E5%AF%BC%E8%87%B4%E7%9A%84goroutine%E6%B3%84%E6%BC%8F/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2020/01/08/ssh-tunnel%E5%B0%8F%E5%B7%A5%E5%85%B7/">SSH Tunnel小工具</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>January 8, 2020</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/SSH/">SSH</a>, 
+      <a href="/tags/%E9%9A%A7%E9%81%93/">隧道</a>, 
+      <a href="/tags/Golang/">Golang</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>本地开发需要同时连接多个内网服务时，可以把每条 SSH 隧道写成一项配置。用 Go 实现多隧道管理，并沿一次连接解释本地监听端、跳板机和远端服务如何转发数据。</p>
+        
+        
+        <a class="journal-read" href="/2020/01/08/ssh-tunnel%E5%B0%8F%E5%B7%A5%E5%85%B7/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/12/12/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B9%8Bhashtable/">数据结构 - hashtable</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>December 12, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/%E5%93%88%E5%B8%8C%E8%A1%A8/">哈希表</a>, 
+      <a href="/tags/Redis/">Redis</a>, 
+      <a href="/tags/Golang/">Golang</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>参照 Redis 的字典用 Go 实现哈希表，以链表处理哈希冲突，在两张桶表之间逐步迁移数据，最后用基准测试比较自建哈希表与 Go 内置 map 的表现。</p>
+        
+        
+        <a class="journal-read" href="/2019/12/12/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B9%8Bhashtable/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/12/04/%E5%9F%BA%E4%BA%8Esocket.io%E6%9E%84%E5%BB%BA%E5%8D%B3%E6%97%B6%E9%80%9A%E8%AE%AF%E7%B3%BB%E7%BB%9F/">基于socket.io构建即时通讯系统</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>December 4, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/Socket.IO/">Socket.IO</a>, 
+      <a href="/tags/%E5%8D%B3%E6%97%B6%E9%80%9A%E8%AE%AF/">即时通讯</a>, 
+      <a href="/tags/gRPC/">GRPC</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>以支持多种客户端的即时通讯应用为例，说明 Socket.IO 的连接与事件机制，并分析服务扩展到多个节点后，会话保持、用户标识和跨节点调用怎样配合。</p>
+        
+        
+        <a class="journal-read" href="/2019/12/04/%E5%9F%BA%E4%BA%8Esocket.io%E6%9E%84%E5%BB%BA%E5%8D%B3%E6%97%B6%E9%80%9A%E8%AE%AF%E7%B3%BB%E7%BB%9F/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/11/14/%E5%9F%BA%E4%BA%8ERepository%E8%AE%BE%E8%AE%A1%E7%BC%93%E5%AD%98%E6%96%B9%E6%A1%88/">基于Repository设计缓存方案</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>November 14, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/%E7%BC%93%E5%AD%98/">缓存</a>, 
+      <a href="/tags/Repository/">Repository</a>, 
+      <a href="/tags/Golang/">Golang</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>相比于使用一个中间件来“暴力”缓存接口的响应，提高接口查询速度而言，Repository缓存能更好的控制缓存粒度和更新时机。</p>
+        
+        
+        <a class="journal-read" href="/2019/11/14/%E5%9F%BA%E4%BA%8ERepository%E8%AE%BE%E8%AE%A1%E7%BC%93%E5%AD%98%E6%96%B9%E6%A1%88/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/10/10/AMQP%E9%87%8D%E8%BF%9E%E6%9C%BA%E5%88%B6%E5%AE%9E%E7%8E%B0-Go/">AMQP重连机制实现</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>October 10, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/AMQP/">AMQP</a>, 
+      <a href="/tags/RabbitMQ/">RabbitMQ</a>, 
+      <a href="/tags/Golang/">Golang</a>, 
+      <a href="/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/">消息队列</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>在生产测试过程中频繁遇到Producer和Consumer无法发送到RabbitMQ的队列中去，查阅日志后发现错误‘channel/connection is not open’。结合阅读AMQP协议，因此实现了一个 Wrapper 来提供重连机制。</p>
+        
+        
+        <a class="journal-read" href="/2019/10/10/AMQP%E9%87%8D%E8%BF%9E%E6%9C%BA%E5%88%B6%E5%AE%9E%E7%8E%B0-Go/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/09/21/TCP%E6%8B%86%E5%8C%85%E7%B2%98%E5%8C%85/">TCP拆包与粘包：从字节流特性到应用层协议设计</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>September 21, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%80%BB%E7%BB%93/">总结</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/TCP/">TCP</a>, 
+      <a href="/tags/%E7%BD%91%E7%BB%9C/">网络</a>, 
+      <a href="/tags/%E5%8D%8F%E8%AE%AE/">协议</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>在RPC协议设计或网络编程面试中，TCP的拆包与粘包是无法绕开的话题。本文探究其背后的原理，并展示如何在应用层优雅地解决这一问题。</p>
+        
+        
+        <a class="journal-read" href="/2019/09/21/TCP%E6%8B%86%E5%8C%85%E7%B2%98%E5%8C%85/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/09/19/%E5%88%9D%E8%AF%86Ring-Buffer/">初识Ring Buffer</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>September 19, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/Ring-Buffer/">Ring Buffer</a>, 
+      <a href="/tags/%E7%BC%93%E5%AD%98/">缓存</a>, 
+      <a href="/tags/Golang/">Golang</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>当一条网络消息分多次到达时，服务器需要暂存已经收到的部分。用 Go 实现环形缓冲区，跟踪读写位置如何沿数组循环移动，以及后续读取如何取走已缓存的数据。</p>
+        
+        
+    </div>
+</article>
+
+
+
+<article class="markdown book-post">
+    <h2>
+        <a href="/2019/08/12/LRU%E5%92%8CLRU-K/">LRU和LRU-K</a>
+    </h2>
+    
+  <div class="flex align-center text-small book-post-date">
+    <img src="/icons/calendar.svg" class="book-icon" alt="Calendar" />
+    <span>August 12, 2019</span>
+    
+  </div>
+
+
+
+  
+  <div class="text-small">
+    
+      <a href="/categories/Algorithm/">Algorithm</a>
+  </div>
+  
+
+  
+  <div class="text-small">
+    
+      <a href="/tags/LRU/">LRU</a>, 
+      <a href="/tags/LRU-K/">LRU-K</a>, 
+      <a href="/tags/%E7%BC%93%E5%AD%98/">缓存</a>, 
+      <a href="/tags/Algorithm/">Algorithm</a>
+  </div>
+  
+
+
+    <div class="book-post-content">
+        
+        <p>LRU(Least Recently Used) 是一种根据数据的历史访问频率来淘汰数据的算法，而LRU-K是这种算法的变种之一，其他变种还包括：MQ，2Q</p>
+        
+        
+        <a class="journal-read" href="/2019/08/12/LRU%E5%92%8CLRU-K/">阅读全文 <span aria-hidden="true">→</span></a>
+        
+    </div>
+</article>
+
+
+
+
+		<ul class="pagination pagination-default">
+			<li class="page-item">
+				<a href="/" aria-label="First" class="page-link" role="button"><span aria-hidden="true">&laquo;&laquo;</span></a>
+			</li>
+		<li class="page-item">
+			<a href="/page/4/" aria-label="Previous" class="page-link" role="button"><span aria-hidden="true">&laquo;</span></a>
+		</li>
+			<li class="page-item">
+				<a href="/page/3/" aria-label="Page 3" class="page-link" role="button">3</a>
+			</li>
+			<li class="page-item">
+				<a href="/page/4/" aria-label="Page 4" class="page-link" role="button">4</a>
+			</li>
+			<li class="page-item active">
+				<a aria-current="page" aria-label="Page 5" class="page-link" role="button">5</a>
+			</li>
+			<li class="page-item">
+				<a href="/page/6/" aria-label="Page 6" class="page-link" role="button">6</a>
+			</li>
+			<li class="page-item">
+				<a href="/page/7/" aria-label="Page 7" class="page-link" role="button">7</a>
+			</li>
+		<li class="page-item">
+			<a href="/page/6/" aria-label="Next" class="page-link" role="button"><span aria-hidden="true">&raquo;</span></a>
+		</li>
+			<li class="page-item">
+				<a href="/page/9/" aria-label="Last" class="page-link" role="button"><span aria-hidden="true">&raquo;&raquo;</span></a>
+			</li>
+		</ul>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+
+
+
+
+  
+  
+  
+
+
+ 
+        
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem;">
+  <span id="busuanzi_container_site_pv" style="margin-right: 10px;">
+    访问量<span id="busuanzi_value_site_pv"></span>
+  </span>
+  <span id="busuanzi_container_site_uv" style="margin-right: 10px;">
+    访客数<span id="busuanzi_value_site_uv"></span>
+  </span>
+</div>
+        
+  
+ 
+        
+  
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

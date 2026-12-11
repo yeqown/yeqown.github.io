@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>SQL on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/SQL/</link>
+		<description>Recent content in SQL on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 20 Apr 2018 16:23:38 +0000</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/SQL/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>gorm使用记录</title>
+				<link>https://www.yeqown.xyz/2018/04/20/gorm%E4%BD%BF%E7%94%A8%E8%AE%B0%E5%BD%95/</link>
+				<pubDate>Fri, 20 Apr 2018 16:23:38 +0000</pubDate>
+				<guid>https://www.yeqown.xyz/2018/04/20/gorm%E4%BD%BF%E7%94%A8%E8%AE%B0%E5%BD%95/</guid>
+				<description>&lt;h3 id=&#34;关于gorm&#34;&gt;关于Gorm&lt;a class=&#34;anchor&#34; href=&#34;#%e5%85%b3%e4%ba%8egorm&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;&lt;a href=&#34;http://doc.gorm.io&#34;&gt;gorm文档&lt;/a&gt;&lt;/p&gt;&#xA;&lt;!-- [gorm文档2](http://gorm.io) --&gt;&#xA;&lt;!-- more --&gt;&#xA;&lt;h3 id=&#34;遇见问题&#34;&gt;遇见问题&lt;a class=&#34;anchor&#34; href=&#34;#%e9%81%87%e8%a7%81%e9%97%ae%e9%a2%98&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;h4 id=&#34;无法通过结构体的方式更新或查询零值&#34;&gt;&lt;strong&gt;无法通过结构体的方式更新或查询零值&lt;/strong&gt;&lt;a class=&#34;anchor&#34; href=&#34;#%e6%97%a0%e6%b3%95%e9%80%9a%e8%bf%87%e7%bb%93%e6%9e%84%e4%bd%93%e7%9a%84%e6%96%b9%e5%bc%8f%e6%9b%b4%e6%96%b0%e6%88%96%e6%9f%a5%e8%af%a2%e9%9b%b6%e5%80%bc&#34;&gt;#&lt;/a&gt;&lt;/h4&gt;&#xA;&lt;pre&gt;&lt;code&gt;这里零值是说，各个类型的默认值。&#xA;&lt;/code&gt;&lt;/pre&gt;&#xA;&lt;p&gt;关于这一点是在&lt;a href=&#34;http://doc.gorm.io/crud.html#update&#34;&gt;这里&lt;/a&gt;中注明了的，也提供了解决方案：&lt;/p&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;WARNING when update with struct, GORM will only update those fields that with non blank value&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;For below Update, nothing will be updated as &amp;ldquo;&amp;rdquo;, 0, false are blank values of their types&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;NOTE When query with struct, GORM will only query with those fields has non-zero value, that means if your field’s value is 0, &amp;lsquo;&amp;rsquo;, false or other zero values, it won’t be used to build query conditions,&lt;/p&gt;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+	</channel>
+</rss>

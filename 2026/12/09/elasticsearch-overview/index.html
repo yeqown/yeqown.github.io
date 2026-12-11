@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="用一次商品调价解释 Elasticsearch 的近实时搜索与跨分片排序，再以每日 100 GiB 日志为例，估算分片、副本和节点数，排查写入拒绝与分片未分配。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://www.yeqown.xyz/2026/12/09/elasticsearch-overview/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序">
+	<meta property="og:description" content="用一次商品调价解释 Elasticsearch 的近实时搜索与跨分片排序，再以每日 100 GiB 日志为例，估算分片、副本和节点数，排查写入拒绝与分片未分配。">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-09T00:00:00+00:00">
+		<meta property="article:modified_time" content="2026-12-09T00:00:00+00:00">
+		<meta property="article:tag" content="Elasticsearch">
+		<meta property="article:tag" content="全文检索">
+		<meta property="article:tag" content="倒排索引">
+
+
+	<meta itemprop="name" content="从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序">
+	<meta itemprop="description" content="用一次商品调价解释 Elasticsearch 的近实时搜索与跨分片排序，再以每日 100 GiB 日志为例，估算分片、副本和节点数，排查写入拒绝与分片未分配。">
+	<meta itemprop="datePublished" content="2026-12-09T00:00:00+00:00">
+	<meta itemprop="dateModified" content="2026-12-09T00:00:00+00:00">
+	<meta itemprop="wordCount" content="2000">
+	<meta itemprop="keywords" content="Elasticsearch,全文检索,倒排索引">
+
+<title>从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序 | Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://www.yeqown.xyz/2026/12/09/elasticsearch-overview/">
+<link rel="stylesheet" href="/book.min.747d59b3b4fccae991d61d87946c255347327c9618e6dd6ef3c371dc3d6a41a6.css" integrity="sha256-dH1Zs7T8yumR1h2HlGwlU0cyfJYY5t1u88Nx3D1qQaY=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.928812a21d4953b4d7d0fdee7ba4170a5c2300f86a1751bc4f78c9a057f766ae.js" integrity="sha256-kogSoh1JU7TX0P3ue6QXClwjAPhqF1G8T3jJoFf3Zq4=" crossorigin="anonymous"></script>
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  <link rel="stylesheet" href="/journal.min.3c0604fa7beaf8d8d5160edaf4791f04c2304a5bdf6fbd7f3f6e054112fb04fa.css">
+</head>
+<body dir="ltr" class="book-kind-page book-type-posts">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a href="/">Yeqown</a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序</h3>
+
+  <label for="toc-control">
+    
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-核心概念">1. 核心概念</a>
+      <ul>
+        <li><a href="#11-从-mysql-理解-es-的数据模型">1.1 从 MySQL 理解 ES 的数据模型</a></li>
+        <li><a href="#12-集群内部的组织">1.2 集群内部的组织</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-查询语言">2. 查询语言</a>
+      <ul>
+        <li><a href="#31-请求结构">2.1 请求结构</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-读写流程">3. 读写流程</a>
+      <ul>
+        <li><a href="#41-新增文档与分片复制">3.1 新增文档与分片复制</a></li>
+        <li><a href="#42-搜索可见性">3.2 搜索可见性</a></li>
+        <li><a href="#43-更新文档">3.3 更新文档</a></li>
+        <li><a href="#44-跨分片搜索">3.4 跨分片搜索</a></li>
+        <li><a href="#24-es-架构的高可用">3.5 ES 架构的高可用</a></li>
+        <li><a href="#45-删除文档与磁盘空间回收">3.6 删除文档与磁盘空间回收</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-分布式集群架构">4. 生产环境部署架构</a>
+      <ul>
+        <li><a href="#21-生产环境部署架构">4.1 集群角色与请求路径</a></li>
+      </ul>
+    </li>
+    <li><a href="#5-elasticsearch-生产集群规划与故障诊断">5. Elasticsearch 生产集群规划与故障诊断</a>
+      <ul>
+        <li><a href="#51-估算集群容量">5.1 估算集群容量</a></li>
+        <li><a href="#52-需要多少主分片副本和磁盘">5.2 规划分片和数据节点</a></li>
+        <li><a href="#53-生产集群的节点角色与数量">5.3 生产集群的节点角色与数量</a></li>
+        <li><a href="#54-故障现象到诊断-api">5.4 故障现象到诊断 API</a></li>
+        <li><a href="#56-日志量增至三倍时如何扩容">5.5 在线扩容</a></li>
+      </ul>
+    </li>
+    <li><a href="#6-查询速查">附录 A：查询上下文、匹配方式与查询速查</a>
+      <ul>
+        <li><a href="#32-查询上下文与复合查询">A.1 查询上下文与复合查询</a></li>
+        <li><a href="#33-全文匹配与关键字匹配">A.2 全文匹配与关键字匹配</a></li>
+        <li><a href="#61-五种查询语言">A.3 五种查询语言</a></li>
+        <li><a href="#62-其他查询用法速查">A.4 其他查询用法速查</a></li>
+      </ul>
+    </li>
+    <li><a href="#附录-b节点角色数据层与-ilm">附录 B：节点角色、数据层与 ILM</a>
+      <ul>
+        <li><a href="#22-节点职责与扩展">B.1 节点职责与扩展</a></li>
+        <li><a href="#23-时序数据的热温冷分层">B.2 时序数据的热、温、冷分层</a></li>
+        <li><a href="#55-日志热温分层存储">B.3 日志热温分层存储</a></li>
+      </ul>
+    </li>
+    <li><a href="#7-参考资料">6. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+<article class="markdown book-post">
+  <header class="journal-header">
+    <div class="journal-meta">
+      <div><a href="/categories/Database/">Database</a> ／ <a href="/categories/%E5%88%86%E5%B8%83%E5%BC%8F/">分布式</a></div>
+      <time datetime="2026-12-09">2026 年 12 月 9 日</time>
+      
+    </div>
+    
+    <h1>
+      
+        
+          
+          
+          <span style="font-size:min(3rem,4.90702479338843cqi)">从一次商品调价读懂 Elasticsearch</span>
+          
+        
+      
+        
+          
+          
+          <small style="font-size:min(1.85rem,6.333333333333333cqi)">分片复制、近实时搜索与全局排序</small>
+        
+      
+    </h1>
+    
+    <div class="journal-tags"><a href="/tags/Elasticsearch/">Elasticsearch</a> · <a href="/tags/%E5%85%A8%E6%96%87%E6%A3%80%E7%B4%A2/">全文检索</a> · <a href="/tags/%E5%80%92%E6%8E%92%E7%B4%A2%E5%BC%95/">倒排索引</a></div>
+    
+  </header>
+  <div class="book-post-content markdown-inner"><p>耳机从 499 元降到 399 元，调价接口已经返回成功。按商品 ID 查 Elasticsearch，读到的是 399 元，可商城搜索列表里还挂着 499 元。我会直接把商品 ID 填进 <code>_search</code> 再查一次。如果这里也返回 499 元，价差在 ES 里就能复现。</p>
+<p>用四款耳机就能做这个实验。等新价出现在搜索结果里，再看这款耳机怎么从第四名升到第二名。关心机器该配多大的盘，可以直接看<a href="#5-elasticsearch-%e7%94%9f%e4%ba%a7%e9%9b%86%e7%be%a4%e8%a7%84%e5%88%92%e4%b8%8e%e6%95%85%e9%9a%9c%e8%af%8a%e6%96%ad">每天写入 100 GiB 日志的容量算例</a>。</p>
+<h2 id="1-核心概念">1. 核心概念<a class="anchor" href="#1-%e6%a0%b8%e5%bf%83%e6%a6%82%e5%bf%b5">#</a></h2>
+<h3 id="11-从-mysql-理解-es-的数据模型">1.1 从 MySQL 理解 ES 的数据模型<a class="anchor" href="#11-%e4%bb%8e-mysql-%e7%90%86%e8%a7%a3-es-%e7%9a%84%e6%95%b0%e6%8d%ae%e6%a8%a1%e5%9e%8b">#</a></h3>
+<p>如果商品目录存在 MySQL 里，一款耳机占表里的一行，标题和价格各占一列。换成 Elasticsearch（ES），这款耳机就是 <code>products</code> 索引里的一篇文档，标题和价格是它的两个字段。</p>
+<table>
+	<thead>
+			<tr>
+					<th>ES 概念</th>
+					<th>MySQL 类比</th>
+					<th>在 ES 中的含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>索引（index）</td>
+					<td>表</td>
+					<td><strong>一组文档的逻辑集合</strong>，有自己的名称、映射和设置。</td>
+			</tr>
+			<tr>
+					<td>文档（document）</td>
+					<td>行</td>
+					<td>一条可以独立写入、读取或删除的 JSON 记录。</td>
+			</tr>
+			<tr>
+					<td>字段（field）</td>
+					<td>列</td>
+					<td>文档中有名称的数据项。对象中的字段可以通过路径引用，例如 <code>service.name</code>。</td>
+			</tr>
+			<tr>
+					<td>映射（mapping）</td>
+					<td>列定义</td>
+					<td>定义字段的类型以及为该字段建立索引的方式。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">索引设置（settings）</span></td>
+					<td>表级存储选项（部分对应）</td>
+					<td>配置整个索引的主分片数、副本数、刷新间隔和分析器等。</td>
+			</tr>
+	</tbody>
+</table>
+<p>标题里写的是 <code>Wireless Studio Headphones</code>，顾客只输入 <code>headphones</code>，也应该搜得到这款耳机。建 <code>products</code> 时可以在 <a href="https://www.elastic.co/docs/manage-data/data-store/mapping"><code>mappings.properties</code></a> 里把标题声明为 <code>text</code>，用默认分析器就够了。要换成自定义分析器，再到 <code>settings.analysis</code> 里定义它，并让标题字段引用它。写入时，分析器把标题拆成词项（term），Lucene 在倒排索引里记下每个词项出现在哪些文档中。</p>
+<h3 id="12-集群内部的组织">1.2 集群内部的组织<a class="anchor" href="#12-%e9%9b%86%e7%be%a4%e5%86%85%e9%83%a8%e7%9a%84%e7%bb%84%e7%bb%87">#</a></h3>
+<p>下图中三个节点组成一个集群。<code>products</code> 索引分成 3 组分片。每组有一个主分片（primary shard，图中记作 P）和一个副本（replica，图中记作 R），两份拷贝放在不同节点上。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/data-model.svg" alt="集群中的三个节点分别保存 products 的主分片 P0、P1、P2，每个副本都在与主分片不同的节点上。放大 P0 的 Seg0，两篇耳机标题都含有 headphones，倒排列表指向文档 0 和 1，studio 只指向文档 0。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>products 索引的分片与段</figcaption>
+</figure>
+<p>Node-A、Node-B 和 Node-C 各运行一个 ES 实例，也就是一个<strong>节点</strong>。图中三个节点都可以保存数据。同一个节点还可以承担其他角色，例如运行摄取管道或参与主节点选举。</p>
+<p>写入一款耳机时，ES 根据路由找到它所属的分片组。主分片先处理写入，再把操作复制到副本。读这款耳机时，两份拷贝（P 和 R）都能处理请求。图中共有 6 份分片拷贝，均匀分布在三个节点上。即使一个节点离线，它保存的每个分片在其他节点上仍有一份拷贝，集群可以恢复服务。副本数可以设置为 0。</p>
+<p><strong>每份分片拷贝都是一个 Lucene 索引</strong>，内部由<a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/near-real-time.html">段（segment）</a>组成。段里保存着一批文档的倒排索引等检索结构，写成后其中的索引数据不可变。图中两篇文档的标题都含有 <code>headphones</code>，所以这个词项指向段内文档 0 和 1，只有文档 0 含有 <code>studio</code>。</p>
+<h2 id="3-查询语言">2. 查询语言<a class="anchor" href="#3-%e6%9f%a5%e8%af%a2%e8%af%ad%e8%a8%80">#</a></h2>
+<p>顾客在搜索框输入 <code>wireless headphones</code>，勾选 Acme，把价格限定在 300 元（含）到 800 元（不含），再点“价格从低到高”。搜索框、筛选项和排序按钮，最后发给 ES 的是同一条 Query DSL 请求。</p>
+<h3 id="31-请求结构">2.1 请求结构<a class="anchor" href="#31-%e8%af%b7%e6%b1%82%e7%bb%93%e6%9e%84">#</a></h3>
+<p>先在练习集群创建 <code>products</code>。标题同时用 <code>text</code> 和 <code>keyword</code> 建立索引，用于分词检索和完整标题匹配。品牌按原值精确匹配，价格按整数元过滤和排序。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/products</span></code>
+<code class="code-inline language-json">{
+  <span style="color:#f92672">&#34;settings&#34;</span>: { <span style="color:#f92672">&#34;number_of_shards&#34;</span>: <span style="color:#ae81ff">3</span>, <span style="color:#f92672">&#34;number_of_replicas&#34;</span>: <span style="color:#ae81ff">1</span> },
+  <span style="color:#f92672">&#34;mappings&#34;</span>: {
+    <span style="color:#f92672">&#34;properties&#34;</span>: {
+      <span style="color:#f92672">&#34;title&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;text&#34;</span>, <span style="color:#f92672">&#34;fields&#34;</span>: { <span style="color:#f92672">&#34;keyword&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;keyword&#34;</span> } } },
+      <span style="color:#f92672">&#34;brand&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;keyword&#34;</span> },
+      <span style="color:#f92672">&#34;price&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;integer&#34;</span> }
+    }
+  }
+}
+</code></pre></div>
+<p>先上架三款耳机作对照。Bulk 请求里，每个 <code>create</code> 动作和商品 JSON 各占一行。这里加 <code>refresh=wait_for</code>，等请求返回就能搜到这三款商品。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_bulk?refresh=wait_for</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;create&#34;</span>:{<span style="color:#f92672">&#34;_id&#34;</span>:<span style="color:#e6db74">&#34;10002&#34;</span>}}
+{<span style="color:#f92672">&#34;title&#34;</span>:<span style="color:#e6db74">&#34;Wireless Studio Headphones&#34;</span>,<span style="color:#f92672">&#34;brand&#34;</span>:<span style="color:#e6db74">&#34;Acme&#34;</span>,<span style="color:#f92672">&#34;price&#34;</span>:<span style="color:#ae81ff">349</span>}
+{<span style="color:#f92672">&#34;create&#34;</span>:{<span style="color:#f92672">&#34;_id&#34;</span>:<span style="color:#e6db74">&#34;10003&#34;</span>}}
+{<span style="color:#f92672">&#34;title&#34;</span>:<span style="color:#e6db74">&#34;Wireless Travel Headphones&#34;</span>,<span style="color:#f92672">&#34;brand&#34;</span>:<span style="color:#e6db74">&#34;Acme&#34;</span>,<span style="color:#f92672">&#34;price&#34;</span>:<span style="color:#ae81ff">429</span>}
+{<span style="color:#f92672">&#34;create&#34;</span>:{<span style="color:#f92672">&#34;_id&#34;</span>:<span style="color:#e6db74">&#34;10004&#34;</span>}}
+{<span style="color:#f92672">&#34;title&#34;</span>:<span style="color:#e6db74">&#34;Wireless Pro Headphones&#34;</span>,<span style="color:#f92672">&#34;brand&#34;</span>:<span style="color:#e6db74">&#34;Acme&#34;</span>,<span style="color:#f92672">&#34;price&#34;</span>:<span style="color:#ae81ff">449</span>}
+</code></pre></div>
+<p>现在到 Kibana Console 里试一下商城的筛选条件。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_search</span></code>
+<code class="code-inline language-json">{
+  <span style="color:#f92672">&#34;query&#34;</span>: {
+    <span style="color:#f92672">&#34;bool&#34;</span>: {
+      <span style="color:#f92672">&#34;must&#34;</span>: {
+        <span style="color:#f92672">&#34;match&#34;</span>: {
+          <span style="color:#f92672">&#34;title&#34;</span>: { <span style="color:#f92672">&#34;query&#34;</span>: <span style="color:#e6db74">&#34;wireless headphones&#34;</span>, <span style="color:#f92672">&#34;operator&#34;</span>: <span style="color:#e6db74">&#34;and&#34;</span> }
+        }
+      },
+      <span style="color:#f92672">&#34;filter&#34;</span>: [
+        { <span style="color:#f92672">&#34;term&#34;</span>: { <span style="color:#f92672">&#34;brand&#34;</span>: <span style="color:#e6db74">&#34;Acme&#34;</span> } },
+        { <span style="color:#f92672">&#34;range&#34;</span>: { <span style="color:#f92672">&#34;price&#34;</span>: { <span style="color:#f92672">&#34;gte&#34;</span>: <span style="color:#ae81ff">300</span>, <span style="color:#f92672">&#34;lt&#34;</span>: <span style="color:#ae81ff">800</span> } } }
+      ]
+    }
+  },
+  <span style="color:#f92672">&#34;sort&#34;</span>: [{ <span style="color:#f92672">&#34;price&#34;</span>: <span style="color:#e6db74">&#34;asc&#34;</span> }],
+  <span style="color:#f92672">&#34;from&#34;</span>: <span style="color:#ae81ff">0</span>,
+  <span style="color:#f92672">&#34;size&#34;</span>: <span style="color:#ae81ff">5</span>,
+  <span style="color:#f92672">&#34;_source&#34;</span>: [<span style="color:#e6db74">&#34;title&#34;</span>, <span style="color:#e6db74">&#34;price&#34;</span>]
+}
+</code></pre></div>
+<p><code>filter</code> 里的品牌和价格只管筛选。三款都入选，按 <code>price</code> 升序排下来是 <strong>349、429、449</strong> 元。</p>
+<p>记住中间的 429 元。第四款耳机挂 499 元时排在它后面，降到 399 元才会超过它。要看 <code>must</code> 和 <code>filter</code> 各自怎样影响评分，可以翻到<a href="#6-%e6%9f%a5%e8%af%a2%e9%80%9f%e6%9f%a5">附录 A</a>。</p>
+<h2 id="4-读写流程">3. 读写流程<a class="anchor" href="#4-%e8%af%bb%e5%86%99%e6%b5%81%e7%a8%8b">#</a></h2>
+<p>第四款耳机的商品 ID 是 <code>10001</code>，上架价 499 元。商城要先能搜到它，后面才看得出调价前后的差别。</p>
+<h3 id="41-新增文档与分片复制">3.1 新增文档与分片复制<a class="anchor" href="#41-%e6%96%b0%e5%a2%9e%e6%96%87%e6%a1%a3%e4%b8%8e%e5%88%86%e7%89%87%e5%a4%8d%e5%88%b6">#</a></h3>
+<p>上架用 <code>_create</code>。第一次写 <code>10001</code>，ES 返回 HTTP <code>201</code>。同一份请求再发一次会得到 <code>409</code>，已经在售的那件商品也就不会被覆盖。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/products/_create/10001</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;title&#34;</span>:<span style="color:#e6db74">&#34;Wireless Headphones&#34;</span>,<span style="color:#f92672">&#34;brand&#34;</span>:<span style="color:#e6db74">&#34;Acme&#34;</span>,<span style="color:#f92672">&#34;price&#34;</span>:<span style="color:#ae81ff">499</span>}
+</code></pre></div>
+<figure>
+  <img src="/images/elasticsearch-overview/document-create.svg" alt="协调节点将创建商品 10001 的请求路由到 Node-A 上的主分片 P0。P0 执行写入并转发给 Node-B 的副本 R0，副本确认后，成功响应沿原路径返回客户端。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>一条创建请求的路由、复制与确认</figcaption>
+</figure>
+<ol>
+<li><strong>定位分片。</strong> 接收请求的节点担任协调节点。默认情况下，它用 <code>_id</code> 作为路由值，算出目标分片组，再查本地集群状态，找到当前的主分片 <code>P0</code>。这次写入只涉及组 0。</li>
+<li><strong>主分片执行。</strong> <code>P0</code> 检查创建条件，按 mapping 解析字段，把标题的词项和数值价格交给 Lucene 建立索引，并将本次操作追加到本地事务日志（translog）。</li>
+<li><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/docs-replication.html"><strong>复制并确认</strong></a>。<code>P0</code> 把操作发给同步副本 <code>R0</code>，由它更新自己的 Lucene 索引和 translog。在图示两份拷贝均健康、使用默认 <code>index.translog.durability=request</code> 时，主副分片都要完成本次 translog 的 <code>fsync</code>。主分片收齐确认后，经协调节点向客户端返回 <code>201</code>。</li>
+</ol>
+<h3 id="42-搜索可见性">3.2 搜索可见性<a class="anchor" href="#42-%e6%90%9c%e7%b4%a2%e5%8f%af%e8%a7%81%e6%80%a7">#</a></h3>
+<p>收到 <code>201</code> 就去搜标题，有时列表里还没有这件商品。用 <code>GET /products/_doc/10001</code> 却已经能读到 499 元。副本明明确认了写入，搜索还在等什么？</p>
+<figure>
+  <img src="/images/elasticsearch-overview/shard-storage.svg" alt="单份分片拷贝中，JVM 的 indexing buffer 产生 Lucene 段文件，搜索器在 refresh 后读取段。段的文件页可从 OS page cache 命中，缺页时由磁盘调入。另一条路径将操作追加到 translog 文件并 fsync，供恢复使用。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>分片拷贝中的索引数据、事务日志与文件页</figcaption>
+</figure>
+<p>先看搜索这一侧。Lucene 把新文档的词项和倒排记录暂存在 JVM 堆里的 <strong>indexing buffer</strong>，随后写成新的 segment 文件。操作系统可以把刚写的文件页留在 <strong>OS page cache</strong> 里。段已经能打开读取时，文件页可能还没全部同步到磁盘。</p>
+<p><a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/near-real-time.html">Refresh</a> 会打开一个新的搜索视图，刚写入的段和最新的删除标记这时才对新搜索可见。在自建集群的默认设置下，过去 30 秒内搜过的索引通常每秒 refresh 一次，间隔由 <code>index.refresh_interval</code> 控制。搜索读倒排索引、排序值和文档字段都可能命中文件系统缓存，缺页时才去读盘。数据节点上的内存得给这层缓存留一份。</p>
+<p>再看已经确认的那笔写入。每份分片拷贝在 Lucene 处理完操作后，会把操作追加到本地 <strong>translog</strong>，并按<a href="https://www.elastic.co/docs/reference/elasticsearch/index-settings/translog">默认的确认策略</a>把日志 <code>fsync</code> 到磁盘。哪怕下一个 Lucene 提交点形成前机器就断电，重启时也能从上一个提交点重放日志，恢复这款耳机的记录。</p>
+<p>ES 执行 <strong>flush</strong> 时，Lucene 会把这次提交所需的文件同步到磁盘，建立新的持久提交点，ES 随后开启新一代 translog。商家不用等到这里才收到确认。两次 flush 之间可以确认很多笔写入，搜索视图也可以刷新好几次。</p>
+<p><a href="https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-get">按 ID 读取</a>默认是实时的。分片可以借助近期写入的版本信息和 translog 取回文档，所以 <code>GET</code> 能比搜标题早一步读到这款耳机。</p>
+<h3 id="43-更新文档">3.3 更新文档<a class="anchor" href="#43-%e6%9b%b4%e6%96%b0%e6%96%87%e6%a1%a3">#</a></h3>
+<p>如果在 Console 里手敲请求，等敲完 <code>_search</code>，自动 refresh 可能早就跑过了。为了看清那段短暂的价差，我会先在练习索引上暂停自动刷新，再手动 refresh 一次，让两条读路径都从 499 元开始。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/products/_settings</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;index.refresh_interval&#34;</span>:<span style="color:#e6db74">&#34;-1&#34;</span>}
+
+</code><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_refresh</span></code>
+</pre></div>
+<p>把 <code>10001</code> 改成 399 元，紧接着用同一个 ID 搜一次、读一次。搜索条件直接用 <code>ids</code>，这样结果里差的是价格，不用猜标题有没有分对词。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_update/10001</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;doc&#34;</span>:{<span style="color:#f92672">&#34;price&#34;</span>:<span style="color:#ae81ff">399</span>}}
+
+</code><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_search</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;query&#34;</span>:{<span style="color:#f92672">&#34;ids&#34;</span>:{<span style="color:#f92672">&#34;values&#34;</span>:[<span style="color:#e6db74">&#34;10001&#34;</span>]}},<span style="color:#f92672">&#34;_source&#34;</span>:[<span style="color:#e6db74">&#34;price&#34;</span>]}
+
+</code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/products/_doc/10001?_source=price</span></code>
+</pre></div>
+<p>对照两个响应。<code>_search</code> 的 <code>hits.hits[0]._source.price</code> 还是 <strong>499</strong>，<code>GET</code> 的 <code>_source.price</code> 已经是 <strong>399</strong>。保留这次调价，只做一次 <code>_refresh</code>，再搜同一个 ID。最后一条请求把练习索引的刷新间隔恢复为默认值。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_refresh</span></code>
+<code class="code-inline language-json">
+</code><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/products/_search</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;query&#34;</span>:{<span style="color:#f92672">&#34;ids&#34;</span>:{<span style="color:#f92672">&#34;values&#34;</span>:[<span style="color:#e6db74">&#34;10001&#34;</span>]}},<span style="color:#f92672">&#34;_source&#34;</span>:[<span style="color:#e6db74">&#34;price&#34;</span>]}
+
+</code><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/products/_settings</span></code>
+<code class="code-inline language-json">{<span style="color:#f92672">&#34;index.refresh_interval&#34;</span>:<span style="color:#66d9ef">null</span>}
+</code></pre></div>
+<p>这回 <code>_search</code> 也读到了 <strong>399</strong>，商家只提交过一次调价。后台如果承诺“保存成功后，商城就能搜到新价”，我会保留自动刷新，用 <code>POST /products/_update/10001?refresh=wait_for</code> 提交更新。商家点保存后可能多等一次刷新，换来的是请求一返回就能按新价搜索。如果列表允许短暂显示旧价，用默认写法就够了。</p>
+<p>请求里只传了 <code>price</code>，主分片 <code>P0</code> 实际写入的是整篇文档。它在本地读出 <code>_source</code>，把价格换成 399 元，连同原来的 <code>title</code> 和 <code>brand</code> 一起交给 Lucene。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/document-versions.svg" alt="商品 10001 创建后，搜索命中 Seg1 中的 499 元版本。更新并 refresh 后，Seg1 的旧版本标为删除，搜索命中 Seg2 的 399 元版本。下架并 refresh 后两个版本均不可见，后续合并可回收它们。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>同一商品的段内版本与搜索结果</figcaption>
+</figure>
+<p>假设 499 元的版本已经写进 <code>Seg1</code>。段一旦写成，里面的价格就改不了了。Lucene 给旧版本记一个删除标记，把带着 399 元的新文档写到后续的段里。已经打开的搜索视图还能读到旧价，refresh 后打开的视图会跳过旧文档，命中新价。</p>
+<h3 id="44-跨分片搜索">3.4 跨分片搜索<a class="anchor" href="#44-%e8%b7%a8%e5%88%86%e7%89%87%e6%90%9c%e7%b4%a2">#</a></h3>
+<p>399 元已经能搜到了，它排第几？再跑一次<a href="#31-%e8%af%b7%e6%b1%82%e7%bb%93%e6%9e%84">前面的商城查询</a>，把 <code>size</code> 改为 3。图里多放了几款耳机，方便跟着价格走一遍归并过程。分片位置和内部文档编号都是示意值。</p>
+<h4 id="441-query-阶段与全局排序">3.4.1 Query 阶段与全局排序<a class="anchor" href="#441-query-%e9%98%b6%e6%ae%b5%e4%b8%8e%e5%85%a8%e5%b1%80%e6%8e%92%e5%ba%8f">#</a></h4>
+<p>写入时按商品的 <code>_id</code> 路由。本次搜索按标题、品牌和价格筛选，没有指定路由值，因此协调节点需要查询所有分片组，每组选一份可用拷贝。假设本次选中 <code>P0</code>、<code>R1</code> 和 <code>P2</code>，三个分片并行检索各自的可见段，通过标题、品牌和价格筛出命中，再利用价格字段的 doc values 排出本地前三名。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/search-query.svg" alt="协调节点把同一查询分发给 P0、R1、P2。三个分片各返回三组内部 doc ID 与价格。协调节点按价格归并，选出 R1 的 349 元、P0 的 399 元和 R1 的 429 元三条命中。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>三个分片的本地候选与全局前三名</figcaption>
+</figure>
+<p>协调节点收到 <code>P0</code> 发来的 <code>(7, 399)</code> 就能拿它跟别的分片比价，这一步用不上耳机标题。<code>7</code> 是这份分片拷贝在当前搜索上下文里的内部 doc ID。要让商家再调一次价，接口里填的依然是商品 ID <code>10001</code>。</p>
+<p>协调节点归并三份按价格排好的列表。先比较各列表首项 <strong>399、349、449</strong>，取出 <code>R1</code> 的 <strong>349</strong>。该分片的下一项是 429，于是第二轮从 399、429、449 中选出 <code>P0</code> 的 <strong>399</strong>。第三轮再从 459、429、449 中选出 <code>R1</code> 的 <strong>429</strong>。每个分片内排第四的商品前面至少有三件更便宜的商品，因此它进不了全局前三。</p>
+<blockquote class='book-hint '>
+<p>换成 <code>from: 3, size: 3</code>，页面虽然只显示三款，协调节点却得知道前六名，每个分片最多要交六条候选。页码再往后翻，差距就大了，见<a href="#443-%e6%b7%b1%e5%88%86%e9%a1%b5%e9%97%ae%e9%a2%98">深分页问题</a>。</p>
+</blockquote><h4 id="442-fetch-阶段与结果组装">3.4.2 Fetch 阶段与结果组装<a class="anchor" href="#442-fetch-%e9%98%b6%e6%ae%b5%e4%b8%8e%e7%bb%93%e6%9e%9c%e7%bb%84%e8%a3%85">#</a></h4>
+<p>全局顺序已经确定，协调节点手里有三个引用，按名次分别是 <code>R1 / 4</code>、<code>P0 / 7</code>、<code>R1 / 9</code>。它按来源分组，向执行 Query 的同一份拷贝发送 Fetch 请求。发给 <code>R1</code> 的一批包含 doc ID 4 和 9，发给 <code>P0</code> 的一批只包含 7。<code>P2</code> 最便宜的商品是 449 元，本页没有需要从它取回的文档。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/search-fetch.svg" alt="协调节点向 P0 请求内部 doc ID 7，向 R1 批量请求 4 和 9。两份拷贝返回文档字段后，协调节点按已确定的全局顺序组装 hits.hits，商品 10001 以 399 元排在第二。P2 无 Fetch 请求。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>按分片批量取回文档，再按全局名次组装结果</figcaption>
+</figure>
+<p>每份拷贝<a href="https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/action/search/FetchSearchPhase.java">沿用 Query 阶段保留的搜索上下文</a>，按内部 doc ID 在同一视图读取命中文档，取出请求指定的 <code>_source.title</code> 和 <code>_source.price</code>。这样，即使两个阶段之间发生 refresh 或段合并，文档引用仍指向当时命中的版本。两批文档可以先后返回，协调节点按先前算出的名次填入 <code>hits.hits</code>，客户端收到的价格顺序始终是 <strong>349、399、429</strong>。</p>
+<h4 id="443-深分页问题">3.4.3 深分页问题<a class="anchor" href="#443-%e6%b7%b1%e5%88%86%e9%a1%b5%e9%97%ae%e9%a2%98">#</a></h4>
+<p>耳机按价格升序排列，每页展示 5 款。顾客直接跳到第 2,000 页时，要跳过的是<strong>全局最便宜的 9,995 款</strong>。每个分片只知道自己的排名，哪怕是 P0 上最便宜的耳机，也可能恰好排在全局第 9,996 位。因此各分片要先交出本地前 <code>from + size</code> 条候选，再由协调节点归并、跳过前面的名次，选出本页的 5 条。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/deep-pagination.svg" alt="每页取 5 款商品。第 1 页中，P0、R1、P2 各返回最多 5 条候选，协调节点归并最多 15 条。第 2,000 页中，各分片最多返回 10,000 条，协调节点从最多 30,000 条候选中确定全局前 10,000 名，跳过前 9,995 名。两次 Fetch 都只读取 5 篇文档。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>同样取 5 篇文档，不同页码的候选窗口</figcaption>
+</figure>
+<p>翻到第 2,000 页，Fetch 还是只取 5 篇文档，Query 却要从三个分片接收最多 30,000 条候选。查第一页时，这个数最多只有 15。候选要占堆、过网络，还得由协调节点归并。<a href="https://www.elastic.co/docs/reference/elasticsearch/index-settings/index-modules#index-max-result-window"><code>index.max_result_window</code></a> 默认把 <code>from + size</code> 限在 10,000，第 2,001 页就要 10,005。调高上限能让下一页查出来，以后每次翻到这里，都要付这笔开销。</p>
+<p><strong>如果只需“下一页”</strong>，可以用 <a href="https://www.elastic.co/docs/reference/elasticsearch/rest-apis/paginate-search-results"><code>search_after</code> 配合 PIT</a>。把上一页末条命中的完整 <code>sort</code> 数组（例如 <code>[459, 42]</code>，分别为价格和 PIT 内的排序标识）传作 <code>search_after</code>，保持查询和排序不变。每个分片只需交出游标之后的前 5 条候选。代价是跳到未访问的页需要先取得对应游标。<a href="https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-open-point-in-time">PIT</a> 固定翻页期间的视图，避免改价引起漏读或重复，但会延迟旧段回收，本轮翻页也看不到新价格。</p>
+<p>批量导出也可以沿游标分批读完。如果只要求读全，可按 <code>_shard_doc</code> 排序并设 <code>track_total_hits: false</code>，省去精确统计总数的开销。</p>
+<h3 id="24-es-架构的高可用">3.5 ES 架构的高可用<a class="anchor" href="#24-es-%e6%9e%b6%e6%9e%84%e7%9a%84%e9%ab%98%e5%8f%af%e7%94%a8">#</a></h3>
+<p>商品 <code>10001</code> 现在以 399 元排在第二。假设存着主分片 P0 的 Node-A 此时离线，商家下次提交 <code>POST /products/_update/10001</code> 时，谁来接手？上次调价得到确认时，Node-B 上的同步副本 R0 已经执行了这笔更新。它可以晋升为主分片，继续处理这一组的写入。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/three-node-layout.svg" alt="Node-A 离线后，Node-B 的 R0 晋升为 P0 并接手写入。两条箭头分别从 Node-B 的 P0 指向 Node-C 的 R0，从 Node-C 的 P2 指向 Node-B 的 R2。两个虚线框表示正在重建的副本。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>三节点集群的故障接管与副本重建</figcaption>
+</figure>
+<blockquote class='book-hint tip'>
+<p>如果 Node-A 恰好还兼任集群主节点，这里得先选主。假设三个节点都有候选资格，也都在投票配置里，Node-B 和 Node-C 手上还有两票。它们可以选出新主节点，再由新主节点把 Node-B 上的 R0 提升为主分片。</p></blockquote><p>这时商家可能已经能继续调价，监控上却还是 <strong>yellow</strong>。只要所有主分片都在，缺一份副本就足以让集群亮黄。剩下的两台机器既要接业务流量，又要腾出磁盘和 I/O 重建副本。等所有副本也就绪，状态才回到 <strong>green</strong>。</p>
+<p>ES 默认就会把 P0 和 R0 分配到不同节点。如果图中的三个节点分别部署在三个可用区，P0 和 R0 也会位于不同的可用区。任一区的节点离线，另外两区仍保有多数票和每个分片的同步拷贝。只要客户端能通过健康入口访问剩余节点，集群就能恢复读写。</p>
+<p>扩容到每区多台数据节点后，P0 和 R0 可能落在同一区的两台机器上，整区离线时两份数据会同时不可用。<a href="https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness"><strong>分片分配感知</strong></a>让 ES 在分配和迁移分片时考虑节点所在的可用区。为节点设置 <code>node.attr.zone</code>，再将 <code>cluster.routing.allocation.awareness.attributes</code> 设为 <code>zone</code>，ES 就会按区分散同一分片的各份拷贝。</p>
+<h3 id="45-删除文档与磁盘空间回收">3.6 删除文档与磁盘空间回收<a class="anchor" href="#45-%e5%88%a0%e9%99%a4%e6%96%87%e6%a1%a3%e4%b8%8e%e7%a3%81%e7%9b%98%e7%a9%ba%e9%97%b4%e5%9b%9e%e6%94%b6">#</a></h3>
+<p>假设过了几天，商家把 <code>10001</code> 下架。删除请求仍按商品 ID 路由到 <code>P0</code>。主分片执行删除、记下 translog，同步副本也执行删除并返回确认。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">DELETE</strong> <span class="kibana-path">/products/_doc/10001</span></code>
+</pre></div>
+<p>删除成功时 <code>result</code> 是 <code>deleted</code>。这时实时 <code>GET /products/_doc/10001</code> 已经返回 <code>404</code>，搜索却可能还挂着那款 399 元的耳机，跟调价时看到旧价是同一个原因。</p>
+<p>等相关分片拷贝 refresh 后，再查最便宜的三款。如果其余商品价格没变，<code>P2</code> 上那款 449 元的耳机补进第三，页面显示 <strong>349、429、449</strong>。这次 Fetch 得去一趟刚才没访问的 <code>P2</code>。</p>
+<p>页面上少了一款，磁盘占用未必会降。删除标记让搜索跳过旧文档，后台合并段时才有机会略过可以回收的版本。只要还有搜索视图引用旧段，对应文件就得留着。</p>
+<h2 id="2-分布式集群架构">4. 生产环境部署架构<a class="anchor" href="#2-%e5%88%86%e5%b8%83%e5%bc%8f%e9%9b%86%e7%be%a4%e6%9e%b6%e6%9e%84">#</a></h2>
+<p>刚才 Node-B 能接手调价，是因为 P0 和 R0 原本就放在两台机器上。如果从一台机器起步，这两份拷贝什么时候才能分开？</p>
+<p>Lucene 负责在本地索引和检索文档，ES 负责管理分片的位置、复制和跨节点查询。以 <code>products</code> 为例，数据节点从一个增加到三个时，分片的分布随之变化。</p>
+<ul>
+<li><strong>单节点运行</strong>　三个主分片都可以放在 Node-A 上。主分片与自己的副本必须分居不同节点，因此配置的三个副本暂时都处于未分配状态。</li>
+<li><strong>加入第二个数据节点</strong>　ES 可以把三个副本分配到新加入的 Node-B 上。两台机器可以各保存一份完整数据。搜索时，协调节点从每组分片中选取一个可用拷贝执行查询，再归并结果。</li>
+<li><strong>扩到三个多角色节点</strong>　三组分片的六个拷贝可以按<a href="#12-%e9%9b%86%e7%be%a4%e5%86%85%e9%83%a8%e7%9a%84%e7%bb%84%e7%bb%87">第 1.2 节的分片布局</a>，均匀分散到三台机器上。</li>
+</ul>
+<h3 id="21-生产环境部署架构">4.1 集群角色与请求路径<a class="anchor" href="#21-%e7%94%9f%e4%ba%a7%e7%8e%af%e5%a2%83%e9%83%a8%e7%bd%b2%e6%9e%b6%e6%9e%84">#</a></h3>
+<p>如果 Node-B 刚接手主分片，下一条调价请求恰好发到 Node-C，它怎么知道该把请求转给谁？三节点部署里，一台机器通常兼任几个角色。图里用虚线框标出了可以按负载单独部署的组件。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/cluster-architecture.svg" alt="客户端通过统一入口访问负载均衡器，再由专用协调节点分发搜索或摄取请求。摄取后的文档写入数据节点，三个候选主节点通过节点间连接选主。集群状态变化时，当选主节点向整个集群发布新状态，图中以数据节点为例。虚线框表示按需部署的组件，包括独立的 ML 节点。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>集群角色与请求路径</figcaption>
+</figure>
+<p>从 ES 7.0 起，<a href="https://www.elastic.co/blog/a-new-era-for-cluster-coordination-in-elasticsearch">集群协调协议（Zen2）</a>自动维护投票配置，管理员无需在候选节点增减时调整 <code>discovery.zen.minimum_master_nodes</code>。和 Raft 一样，Zen2 使用任期（term）和多数派投票。图中的三个候选主节点通过 transport 协议的 TCP 长连接通信。集群首次组建或原主节点失联时，具备当选资格的节点获得当前投票配置中的多数票后，成为主节点。</p>
+<p>当选主节点负责<a href="https://www.elastic.co/guide/en/elasticsearch/reference/current/cluster-state-overview.html">发布集群状态</a>。创建索引、节点离开或分片重新分配时，它向所有节点发布新状态，获得投票配置中多数节点确认后提交，再通知各节点应用。日常读写时，协调节点根据本地路由表直接访问分片，无需经过主节点。</p>
+<p>决定哪些角色要单独用机器时，我会看资源花在哪一步。</p>
+<ul>
+<li><strong>专用候选主节点</strong> 优先保障稳定的 CPU、低延迟网络和可靠的持久化磁盘。索引、字段和分片越多，保存集群元数据所需的 JVM 堆越大。</li>
+<li><strong>专职协调节点</strong> 优先分配 CPU、内存和网络带宽。一次搜索涉及的分片越多、并发越高，接收的中间结果就越多，排序和聚合归并也越耗 CPU 与内存。这类节点通常只需少量本地磁盘空间。</li>
+<li><strong>数据节点</strong> 对 CPU、内存和磁盘的要求都较高，尤其需要充足的存储空间。热层的索引写入、段合并和查询都消耗 CPU 与磁盘 I/O，适合高速 SSD，并应给文件系统缓存留足内存。温、冷层更看重可用存储容量。</li>
+</ul>
+<p>部署图中的各类节点可以通过 <code>node.roles</code> 配置，完整的<a href="#22-%e8%8a%82%e7%82%b9%e8%81%8c%e8%b4%a3%e4%b8%8e%e6%89%a9%e5%b1%95">角色和适用负载见附录 B</a>。</p>
+<h2 id="5-elasticsearch-生产集群规划与故障诊断">5. Elasticsearch 生产集群规划与故障诊断<a class="anchor" href="#5-elasticsearch-%e7%94%9f%e4%ba%a7%e9%9b%86%e7%be%a4%e8%a7%84%e5%88%92%e4%b8%8e%e6%95%85%e9%9a%9c%e8%af%8a%e6%96%ad">#</a></h2>
+<p>商品集群里，R0 升为主分片就能接着写。可机器掉了一台，丢掉的副本还要在剩余节点上再建一份，盘够不够？拿一个有固定保留期的日志索引来算。假设每天写入 <strong>100 GiB 原始日志，全部在热层保留 30 天，每个主分片配 1 个副本</strong>。先算平时占多少盘，再算少一个可用区会怎样。</p>
+<h3 id="51-估算集群容量">5.1 估算集群容量<a class="anchor" href="#51-%e4%bc%b0%e7%ae%97%e9%9b%86%e7%be%a4%e5%ae%b9%e9%87%8f">#</a></h3>
+<p>先按写满 30 天算。假设每 1 GiB 原始日志写成 1.2 GiB 主分片数据，留 20% 空盘给段合并和迁移。所需物理盘 = 每日原始数据量 × 保留天数 × 落盘系数 ×（1 + 副本数）÷（1 − 预留比例）。</p>
+<table>
+	<thead>
+			<tr>
+					<th>计算项</th>
+					<th>算式</th>
+					<th style="text-align: right">结果</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>原始日志</td>
+					<td>100 GiB/天 × 30 天</td>
+					<td style="text-align: right">3,000 GiB</td>
+			</tr>
+			<tr>
+					<td>主分片数据</td>
+					<td>3,000 GiB × 1.2</td>
+					<td style="text-align: right">3,600 GiB</td>
+			</tr>
+			<tr>
+					<td>含副本落盘量</td>
+					<td>3,600 GiB × 2 份</td>
+					<td style="text-align: right"><strong>7,200 GiB（7.03 TiB）</strong></td>
+			</tr>
+			<tr>
+					<td>所需物理盘</td>
+					<td>7,200 GiB ÷ 0.80</td>
+					<td style="text-align: right"><strong>9,000 GiB（8.79 TiB）</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>把这个算例用到自己的集群时，我会先换掉 1.2。用生产环境的 mapping 写一批样本，等段合并趋稳，把 <code>pri.store.size</code> 除以原始字节数。比如 10 GiB 日志写成 12 GiB 主分片，落盘系数才是表里的 1.2。</p>
+<p>留 20% 空盘是这里选的预算。ES 自己按<a href="https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings">磁盘水位</a>作分配决策。默认低水位为 85%，会限制分片分配。到 90% 的高水位会触发迁移，到了 95% 的洪水水位，ES 会给受影响的索引加写保护。用大盘时，还得算上第 5.3 节的 <code>max_headroom</code>。</p>
+<p>如果日志仍保留 30 天，但只需近期数据留在热层，可以用<a href="#55-%e6%97%a5%e5%bf%97%e7%83%ad%e6%b8%a9%e5%88%86%e5%b1%82%e5%ad%98%e5%82%a8">附录 B 的 ILM 策略</a>将较早的索引迁到温层。</p>
+<h3 id="52-需要多少主分片副本和磁盘">5.2 规划分片和数据节点<a class="anchor" href="#52-%e9%9c%80%e8%a6%81%e5%a4%9a%e5%b0%91%e4%b8%bb%e5%88%86%e7%89%87%e5%89%af%e6%9c%ac%e5%92%8c%e7%a3%81%e7%9b%98">#</a></h3>
+<blockquote class='book-hint '>
+<p>对普通索引，<a href="https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/miscellaneous-cluster-settings"><code>cluster.max_shards_per_node</code></a> 默认为 1,000。集群可打开的普通分片总数上限等于 1,000 乘以非冻结数据节点数，主分片和副本分片都计数。</p>
+</blockquote><p><span id="521-按单个索引规划分片"></span>同样的 3,600 GiB，拆多细合适？假设日志写入均匀，每天滚动一代，用这一天的主分片数据量除以目标单片大小，向上取整。</p>
+<ul>
+<li>单日主分片数据量为 <code>100 × 1.2 = 120 GiB</code>，目标每片 40 GiB，所以每代设 <strong>120 ÷ 40 = 3 个主分片</strong>。</li>
+<li>每个主分片配 1 个副本，30 天共有 <strong>30 × 3 × 2 = 180 个分片拷贝</strong>。均匀分布时，3 台节点平均每台 60 个，4 台平均每台 45 个。</li>
+</ul>
+<p><strong>分片大小要兼顾查询和恢复。</strong> <a href="https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards">Elastic 建议</a>以每片 10–50 GB、少于 2 亿篇文档为起点。按天滚动的日志可先试 30–50 GiB，本例取 40 GiB，再用常见查询和一次分片恢复验证。</p>
+<blockquote class='book-hint '>
+<p><strong>8.3 之前按分片数粗估。</strong> 旧经验是每个节点每 GiB JVM 堆约容纳 20 个分片。180 个分片拷贝均摊到 3 台，每台 60 个，按旧规则折算为每台 <code>60 ÷ 20 = 3 GiB</code> 堆，集群合计 <code>180 ÷ 20 = 9 GiB</code>。从 Elasticsearch 8.3 起，<a href="https://www.elastic.co/blog/how-many-shards-should-i-have-in-my-elasticsearch-cluster">Elastic 已弃用这条经验值</a>。</p>
+<p><strong>按节点估算字段开销。</strong> 每个节点都保存集群状态中的映射。数据节点还要为本机持有的每个索引，按<a href="https://www.elastic.co/guide/en/elasticsearch/reference/8.19/cluster-nodes-stats.html">每个映射字段约 1 KiB</a>估算额外堆开销。假设一台节点持有全部 30 个索引的分片，每个索引有 100 个映射字段，这部分约为 <code>30 × 100 × 1 KiB ≈ 2.93 MiB</code>。此外，<a href="https://www.elastic.co/docs/deploy-manage/production-guidance/optimize-performance/size-shards#_consider_additional_heap_overheads">Elastic 的算例</a>为基础运行及工作负载另留约 0.5 GiB 堆，实际预留量随负载而变。</p>
+</blockquote><p><span id="522-按内存和峰值吞吐量选择节点规格"></span>盘算够了，还得让高峰写入缓冲和查询聚合的中间结果放得进堆，同时给 Lucene 留出文件系统缓存。这笔预算先按热层整机 RAM 与落盘数据量 <strong>1:40</strong> 试算。7,200 GiB 数据要配 <code>7,200 ÷ 40 = 180 GiB</code> 内存。每台 64 GiB，<strong>3 台</strong>刚够起步。想掉一台还守得住这个比例，要配 <strong>4 台</strong>，故障时剩 192 GiB。</p>
+<p>每台配 16 vCPU、64 GiB RAM。下表用 <strong>7,200 GiB ÷ 在线节点的总盘量</strong>计算平均占用，故障列按副本已补齐计算。</p>
+<table>
+	<thead>
+			<tr>
+					<th>方案</th>
+					<th style="text-align: right">单机 SSD</th>
+					<th>集群总资源</th>
+					<th style="text-align: right">正常占盘</th>
+					<th style="text-align: right">掉一台后</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>3 台起步</td>
+					<td style="text-align: right">4 TiB</td>
+					<td>48 vCPU / 192 GiB / 12 TiB</td>
+					<td style="text-align: right">58.6%</td>
+					<td style="text-align: right"><strong>87.9%</strong></td>
+			</tr>
+			<tr>
+					<td>4 台生产</td>
+					<td style="text-align: right">3.5–4 TiB</td>
+					<td>64 vCPU / 256 GiB / 14–16 TiB</td>
+					<td style="text-align: right">43.9%–50.2%</td>
+					<td style="text-align: right"><strong>58.6%–67.0%</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>只看平时占盘，三台各配 4 TiB 好像很宽裕，平均才 58.6%。把离线的那台从分母里拿掉，再算补齐副本后的占用，就到了 <strong>87.9%</strong>，超过这套方案给自己定的 80% 预算线。</p>
+<blockquote class='book-hint tip'>
+<p>上线前按实际可用区分布下线一台，在补副本期间回放峰值写入和典型聚合，检查最满节点的盘占用、写入拒绝和查询 P95，据此确认 16 vCPU 和 1:40 是否合适。</p></blockquote><p>64 GiB 是整机内存，包含 JVM 堆、堆外内存和 Lucene 文件系统缓存。优先让 ES 自动配置堆，手动设置时遵循<a href="https://www.elastic.co/docs/reference/elasticsearch/jvm-settings">不超过可用内存 50% 且保留压缩对象指针</a>的原则。小集群可由分布在三个区的 3 台数据节点兼任候选主节点。</p>
+<h3 id="53-生产集群的节点角色与数量">5.3 生产集群的节点角色与数量<a class="anchor" href="#53-%e7%94%9f%e4%ba%a7%e9%9b%86%e7%be%a4%e7%9a%84%e8%8a%82%e7%82%b9%e8%a7%92%e8%89%b2%e4%b8%8e%e6%95%b0%e9%87%8f">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th>角色</th>
+					<th>起步数量与分布</th>
+					<th>拆分或扩容的依据</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><span style="white-space: nowrap">候选主节点</span></td>
+					<td>本例固定 3 台，可由数据节点兼任</td>
+					<td>若数据负载拖慢集群状态发布，可设 3 台专用候选主节点，业务请求走其他节点。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">数据节点</span></td>
+					<td>按第 5.2 节的估算，需 3 至 4 台</td>
+					<td>检查失去一个故障域后的容量与吞吐。使用细分数据角色时，普通内容索引还需 <code>data_content</code>。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">协调节点</span></td>
+					<td>由数据节点兼任</td>
+					<td>若聚合归并成为堆内存或 CPU 瓶颈，可在两个可用区各部署 1 台专职协调节点（<code>node.roles: []</code>）进行压测。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">摄取节点</span></td>
+					<td>可由数据节点兼任</td>
+					<td>若日志解析吃满 CPU，可从跨区 2 台专用 ingest 节点起测，验证单台能否承接高峰流量。</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>每个可用区保留一个候选主节点。</strong> 本例在每个区选 1 台配置 <code>node.roles: [master, ...]</code>，其余数据节点显式配置 <code>node.roles: [data_hot, data_content, ingest]</code>。当这 3 台组成<a href="https://www.elastic.co/docs/deploy-manage/distributed-architecture/discovery-cluster-formation/modules-discovery-voting">投票配置</a>时，任意一区离线，只要另外两台健康且互通，就有 <strong>2/3 多数票</strong>，可以选主和提交集群状态。客户端也要能切换到存活区的入口。</p>
+<p><strong>失去一区后，每个存活区都要容纳 3,600 GiB。</strong> 三台按 <code>1 + 1 + 1</code> 部署时，补齐副本后，剩余两台各自承载的分片拷贝会从 60 个增至 90 个。</p>
+<table>
+	<thead>
+			<tr>
+					<th>单机数据盘</th>
+					<th>补齐副本后的容量账</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>3.5 TiB</td>
+					<td>共 3,584 GiB，比一整份数据少 <strong>16 GiB</strong>，副本无法补齐。</td>
+			</tr>
+			<tr>
+					<td>4 TiB</td>
+					<td>可容纳一整份数据，剩余 <strong>496 GiB</strong>。</td>
+			</tr>
+	</tbody>
+</table>
+<p>4 TiB 盘的占用超过低水位的百分比设定 85%。默认的 <a href="https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/cluster-level-shard-allocation-routing-settings"><code>max_headroom</code></a> 将低水位要求的空闲空间限制在最多 200 GB，因此表中的剩余空间仍满足这项要求。若要守住本例的 80% 预算线，单节点区至少需要 <code>3,600 ÷ 0.80 = 4,500 GiB</code>（约 <strong>4.4 TiB</strong>）数据盘。</p>
+<p>四台分到三个区，只能排成 <code>2 + 1 + 1</code>。如果离线的恰好是放了两台的那个区，剩下两个区又得各靠一台扛住 3,600 GiB。所以，配 3.5–4 TiB 盘的四台方案要按实际分布演练单机故障。若要求<strong>任意一区离线后仍能跨区补齐副本，并留出 20% 空盘</strong>，一种配法是 <strong>3 区 × 2 台 = 6 台</strong>。失去一区，另两区各有两台分担 3,600 GiB，每台平均 1,800 GiB，配 3.5 TiB 盘也只占 <strong>50.2%</strong>。</p>
+<p><strong>用可用区属性隔离主副分片。</strong> 在各节点的 <code>elasticsearch.yml</code> 中设置所在区，并对集群统一配置<a href="https://www.elastic.co/docs/deploy-manage/distributed-architecture/shard-allocation-relocation-recovery/shard-allocation-awareness">强制分配感知</a>。以下配置适用于位于 <code>az1</code> 的节点，其他节点将第一行改为自己的实际可用区。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">node.attr.zone</span>: <span style="color:#ae81ff">az1</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">cluster.routing.allocation.awareness.attributes</span>: <span style="color:#ae81ff">zone</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">cluster.routing.allocation.awareness.force.zone.values</span>: <span style="color:#ae81ff">az1,az2,az3</span></span></span></code></pre></div><p>配置 1 个副本时，每组共两份拷贝。失去一区后，若另两区都有合格节点，仍可每区放一份。若其中的单节点区已触及实际生效的低水位，无法接收新副本，而另一区已有同组拷贝，强制感知会让待补的副本保持 <code>UNASSIGNED</code>。此时若所有主分片均可用，集群为黄色。若配置 2 个副本，每组共三份拷贝，失去一区后第三份会等待该区恢复，即使另两区仍有空盘。</p>
+<h3 id="54-故障现象到诊断-api">5.4 故障现象到诊断 API<a class="anchor" href="#54-%e6%95%85%e9%9a%9c%e7%8e%b0%e8%b1%a1%e5%88%b0%e8%af%8a%e6%96%ad-api">#</a></h3>
+<p>假设掉线的节点已经回来，<code>logs-app-prod</code> 却迟迟不回绿。我会先查哪些后备索引还有 <code>unassigned_shards</code>，再查新回来的节点能不能接这些分片。磁盘再空，一台只配了温层角色的节点也接不了只允许留在热层的分片。</p>
+<p>这两步分别用 <code>_cluster/health</code> 和 <code>_nodes</code>。如果节点和角色都对，再用 <code>_nodes/stats</code> 对照负载和累计计数。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 按后备索引查看健康状态，用 unassigned_shards 找出有未分配分片的索引。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cluster/health/logs-app-prod?level=indices</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 记录节点 ID、角色和版本，后续用节点 ID 查询热线程。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_nodes?filter_path=nodes.*.name,nodes.*.roles,nodes.*.version</span></code>
+</pre></div>
+<table>
+	<thead>
+			<tr>
+					<th>现象</th>
+					<th>看什么</th>
+					<th>怎样判断</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><span style="white-space: nowrap">分片未分配</span></td>
+					<td><code>_cat/shards</code> 的 <code>state</code>、<code>prirep</code></td>
+					<td>找出 <code>UNASSIGNED</code> 分片。黄表示主分片可用、部分副本未就绪。红表示至少一个主分片未就绪。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">写入被拒</span></td>
+					<td>整批 HTTP 状态，响应中的 <code>errors</code> 和 <code>items</code></td>
+					<td>HTTP 200 也可能有单项失败。<code>errors: true</code> 时逐项查看 <code>status</code>、<code>error.type</code> 和 <code>reason</code>，按原因处理。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">查询缓慢</span></td>
+					<td>客户端耗时、响应 <code>took</code>、节点 GC 增量及 <code>hot_threads</code></td>
+					<td>即使集群为绿，也要对照客户端和集群耗时。若某类查询在集群内耗时长，定位到目标索引后，再检查各分片的查询和取回阶段。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">恢复未完成</span></td>
+					<td>活动恢复任务的 <code>stage</code>、剩余磁盘</td>
+					<td>节点重新加入后仍未回绿时，连续采样。文件传输阶段看 <code>bytes_recovered</code>，translog 重放阶段看 <code>translog_ops_recovered</code>。仍有未分配分片且无恢复任务时，查分配决策。</td>
+			</tr>
+	</tbody>
+</table>
+<p><strong>整批写入返回 HTTP 200，也可能有几条没写进去。</strong> <a href="https://www.elastic.co/docs/api/doc/elasticsearch/operation/operation-bulk">Bulk API</a> 返回 <code>errors: true</code> 时，要逐项读 <code>items</code>。如果失败项因过载返回 429，而且连续采样看到 <code>queue</code> 积压、<code>rejected</code> 持续增加，就降并发，只对这些失败项做带随机抖动的指数退避。字段解析出错，原样重试还会卡在同一个字段，记下失败文档，修正字段值或 mapping 再提交。遇到 <code>cluster_block_exception</code> 则看 <code>reason</code>，若指向磁盘只读块，要等释放空间或扩容、索引恢复可写后再补写。</p>
+<p><strong>慢日志为什么可能为空？</strong> <a href="https://www.elastic.co/docs/reference/elasticsearch/index-settings/slow-log">搜索慢日志</a>按分片分别记录 Query 和 Fetch 耗时，默认阈值均为 <code>-1</code>（关闭）。排查时给目标索引设置与业务延迟相符的阈值，用日志定位拖慢请求的分片，再检查查询范围、聚合和排序。</p>
+<p>查哪组接口取决于眼前的现象。查热线程时，把 <code>&lt;node_id&gt;</code> 换成前面 <code>_nodes</code> 返回的节点 ID。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 找出 UNASSIGNED 行，记下索引名、分片号及主副本标记，供后面的分配解释请求使用。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cat/shards/logs-app-prod?v&amp;h=index,shard,prirep,state,node,unassigned.reason</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 连续采样，查看写入线程池的 queue 和 rejected 是否增长，并核对写入压力。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_nodes/stats/thread_pool,indexing_pressure,ingest</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 按节点对照搜索耗时、JVM 的 GC 耗时和文件系统可用空间。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_nodes/stats/indices,jvm,fs</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 用上一步定位到的节点 ID 替换 &lt;node_id&gt;，从线程堆栈查看哪些操作最耗 CPU。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_nodes/&lt;node_id&gt;/hot_threads</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 只看进行中的恢复，按 stage 观察文件传输或 translog 重放的进度。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cat/recovery?v&amp;active_only=true&amp;h=index,shard,stage,bytes_recovered,translog_ops_recovered</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 比较各节点的 disk.avail 和 disk.percent，找出剩余空间最少的节点。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cat/allocation?v</span></code>
+</pre></div>
+<p>比如 <code>_cat/shards</code> 给 0 号副本记了一条 <code>NODE_LEFT</code>，这只能解释副本当时为什么失去分配。节点回来了，现在是什么条件卡着它？记下实际后备索引名和分片号，传给<a href="https://www.elastic.co/docs/troubleshoot/elasticsearch/diagnose-unassigned-shards">分片分配解释 API</a>，用 <code>primary: false</code> 指定副本。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 将 index 换成实际后备索引名。示例查询 0 号副本，查看 deciders 中拒绝分配的原因。
+</span></code><code class="language-kibana"><strong class="kibana-method">POST</strong> <span class="kibana-path">/_cluster/allocation/explain</span></code>
+<code class="code-inline language-json">{
+  <span style="color:#f92672">&#34;index&#34;</span>: <span style="color:#e6db74">&#34;.ds-logs-app-prod-2026.12.09-000001&#34;</span>,
+  <span style="color:#f92672">&#34;shard&#34;</span>: <span style="color:#ae81ff">0</span>,
+  <span style="color:#f92672">&#34;primary&#34;</span>: <span style="color:#66d9ef">false</span>
+}
+</code></pre></div>
+<p>我会直接看 <code>node_allocation_decisions[].deciders[]</code>。一台报 <code>same_shard</code>，说明它已经有这组分片的一份拷贝。要是其他候选节点全报 <code>disk_threshold</code>，就去对应的数据层释放空间或加盘，再查 <code>_cat/recovery</code> 看副本有没有开始复制。</p>
+<h3 id="56-日志量增至三倍时如何扩容">5.5 在线扩容<a class="anchor" href="#56-%e6%97%a5%e5%bf%97%e9%87%8f%e5%a2%9e%e8%87%b3%e4%b8%89%e5%80%8d%e6%97%b6%e5%a6%82%e4%bd%95%e6%89%a9%e5%ae%b9">#</a></h3>
+<p>假设高峰写入已经积压，打算在原来的四台上再加 <strong>6 台热数据节点</strong>。这里分两批，每批在三个可用区各加一台。因为新机器一进来就可能开始搬段文件，恢复流量会跟在线读写争磁盘 I/O 和网络带宽。先上三台，还能看着查询延迟和写入队列决定下一批什么时候进。</p>
+<p><strong>让新节点加入现有集群。</strong> 每台新机安装与现有集群版本一致的 ES 和插件，使用空的数据目录。在 <code>elasticsearch.yml</code> 中填入当前集群的 <code>cluster.name</code>、唯一的 <code>node.name</code> 和实际的 <code>node.attr.zone</code>。沿用 5.3 的 <code>node.roles: [data_hot, data_content, ingest]</code>，保留原有三个候选主节点。加入已有集群时应省略首次建群参数 <code>cluster.initial_master_nodes</code>。</p>
+<p><strong>加入集群后，ES 会自动迁移分片。</strong> 当选主节点发布新的集群状态，分配器根据数据层、可用区和磁盘水位选择可迁移的分片。迁移时，源分片继续服务，目标节点先复制索引段，再追平这段时间的写入。目标分片就绪后，ES 更新路由，再移除源端的旧拷贝。应用继续通过原数据流读写。</p>
+<figure>
+  <img
+    src="/images/elasticsearch-overview/cluster-scale-out.svg"
+    alt="三个可用区各在两批扩容中加入一台节点，集群从 4 台增至 7 台，再增至 10 台。以 az1 的主分片 P0 为例，新节点 E 复制索引段并追平写入期间，源节点 A 继续服务。路由切换后 E 接手，A 释放旧拷贝。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>分批扩容与主分片迁移，蓝框标出本批新加入的节点。</figcaption>
+</figure>
+<p>判断下一批能不能上，我会看第一批机器有没有真正接到分片。等原节点的磁盘压力回落、写入积压开始消化，而且查询 P95 仍在目标内，再加余下三台。</p>
+<ul>
+<li>若 429 持续增加或 P95 超标，先暂停下一批，让采集端缓冲并降低发送并发，检查恢复流量与磁盘 I/O。</li>
+<li>若新节点一直没有分片，按 5.4 检查分配规则和磁盘水位。</li>
+<li>第二批迁完后，在新峰值下核对集群是否回绿、写入积压是否持续回落，以及查询延迟是否达标。</li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 从原集群核对新节点的名称、角色和所在区。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_nodes?filter_path=nodes.*.name,nodes.*.roles,nodes.*.attributes.zone</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 查看哪些分片正在迁往新节点，以及复制进度。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cat/recovery?v&amp;active_only=true&amp;h=index,shard,stage,source_node,target_node,bytes_percent</span></code>
+<code class="code-inline language-json">
+<span style="color:#75715e">// 检查主副分片的可用性，以及正在初始化或迁移的分片数。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/_cluster/health?filter_path=status,unassigned_shards,initializing_shards,relocating_shards</span></code>
+</pre></div>
+<h2 id="6-查询速查">附录 A：查询上下文、匹配方式与查询速查<a class="anchor" href="#6-%e6%9f%a5%e8%af%a2%e9%80%9f%e6%9f%a5">#</a></h2>
+<h3 id="32-查询上下文与复合查询">A.1 查询上下文与复合查询<a class="anchor" href="#32-%e6%9f%a5%e8%af%a2%e4%b8%8a%e4%b8%8b%e6%96%87%e4%b8%8e%e5%a4%8d%e5%90%88%e6%9f%a5%e8%af%a2">#</a></h3>
+<p>读一个子句时，字段和查询操作决定<strong>怎样才算匹配</strong>，它所在的上下文决定<strong>匹配程度是否计入相关性得分</strong>。例如，同一个 <code>{&quot;match&quot;:{&quot;title&quot;:&quot;headphones&quot;}}</code> 放在顶层 <code>query.bool.must</code> 或 <code>query.bool.filter</code>，都会要求标题匹配 headphones，但用途不同。</p>
+<ul>
+<li><strong>Query context</strong> 既判断是否命中，也允许该子句为 <code>_score</code> 贡献分数。把标题查询放在 <code>must</code> 里，按相关性排序时，匹配程度就能影响商品的先后顺序。</li>
+<li><strong>Filter context</strong> 只判断条件是否成立。把同一个标题查询移到 <code>filter</code>，命中的商品集合相同，标题匹配程度不再影响得分。该上下文也适合品牌、库存状态、价格区间等硬性条件。</li>
+</ul>
+<p>顾客勾选了“低于 800 元”，349 元和 429 元就都过了这道筛选，没必要再给哪一款加分。把价格范围放进 <code>filter</code> 还能省下评分的开销，反复执行且满足缓存条件的过滤结果也有机会被复用。</p>
+<p>在商城里，<code>bool</code> 的另外两个条件也很常见。</p>
+<ul>
+<li><code>must_not</code> 表示排除。把第 2.1 节的品牌条件从 <code>filter</code> 移到 <code>must_not</code>，就从“只看 Acme”变成“排除 Acme”。</li>
+<li><code>should</code> 要结合<strong>同一层</strong>的 <code>minimum_should_match</code> 来读。它指定至少要满足几项 <code>should</code>。省略时，如果该层有 <code>must</code> 或 <code>filter</code>，默认是 0，此时 <code>should</code> 可为命中文档加分。如果该层只有一组 <code>should</code> 条件，默认至少要满足 1 项。</li>
+</ul>
+<p>例如，下面的 <code>bool</code> 可以放进第 2.1 节的 <code>filter</code> 数组，替换原先的品牌条件：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;bool&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;should&#34;</span>: [
+</span></span><span style="display:flex;"><span>      { <span style="color:#f92672">&#34;term&#34;</span>: { <span style="color:#f92672">&#34;brand&#34;</span>: <span style="color:#e6db74">&#34;Acme&#34;</span> } },
+</span></span><span style="display:flex;"><span>      { <span style="color:#f92672">&#34;term&#34;</span>: { <span style="color:#f92672">&#34;brand&#34;</span>: <span style="color:#e6db74">&#34;Orbit&#34;</span> } }
+</span></span><span style="display:flex;"><span>    ],
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;minimum_should_match&#34;</span>: <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><p>这条请求会找到哪些耳机？标题得匹配，价格得在区间里，品牌是 Acme、Orbit 中的任意一家。品牌之间的“或”写在内层 <code>should</code>，它和价格一起受外层 <code>filter</code> 约束，标题仍在 <code>must</code> 里。</p>
+<h3 id="33-全文匹配与关键字匹配">A.2 全文匹配与关键字匹配<a class="anchor" href="#33-%e5%85%a8%e6%96%87%e5%8c%b9%e9%85%8d%e4%b8%8e%e5%85%b3%e9%94%ae%e5%ad%97%e5%8c%b9%e9%85%8d">#</a></h3>
+<p>假设商品标题是 <em>Wireless Studio Headphones</em>，mapping 为同一份值建立了两个字段。<code>title</code> 是使用标准分析器的 <code>text</code> 字段，索引中保存了 <code>wireless</code>、<code>studio</code>、<code>headphones</code> 三个词项及其位置。<code>title.keyword</code> 是未配置 normalizer 的 <code>keyword</code> 子字段，整个标题作为一个词项保留，大小写和空格都有意义。</p>
+<h4 id="331-全文匹配按分析后的词项查">A.2.1 全文匹配：按分析后的词项查<a class="anchor" href="#331-%e5%85%a8%e6%96%87%e5%8c%b9%e9%85%8d%e6%8c%89%e5%88%86%e6%9e%90%e5%90%8e%e7%9a%84%e8%af%8d%e9%a1%b9%e6%9f%a5">#</a></h4>
+<p>搜索框输入 <code>wireless headphones</code> 时，用户通常希望找到包含这些词的标题。下面的 <code>match</code> 会分析输入，<code>operator: &quot;and&quot;</code> 要求两个词都出现，因此中间隔着 <em>Studio</em> 的商品也会命中。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{ <span style="color:#f92672">&#34;match&#34;</span>: { <span style="color:#f92672">&#34;title&#34;</span>: { <span style="color:#f92672">&#34;query&#34;</span>: <span style="color:#e6db74">&#34;wireless headphones&#34;</span>, <span style="color:#f92672">&#34;operator&#34;</span>: <span style="color:#e6db74">&#34;and&#34;</span> } } }</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>常见查询</th>
+					<th>读法</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>match</code></td>
+					<td>对输入分词后匹配。默认只需命中一个查询词，可用 <code>operator</code> 或 <code>minimum_should_match</code> 收紧条件，用 <code>fuzziness</code> 容忍少量拼写错误。</td>
+			</tr>
+			<tr>
+					<td><code>match_phrase</code></td>
+					<td>按词项的位置匹配短语。默认要求位置紧邻、顺序一致，所以用同样的输入查不到示例标题。设置 <code>slop: 1</code> 后，中间允许隔一个词。</td>
+			</tr>
+			<tr>
+					<td><code>match_phrase_prefix</code></td>
+					<td>匹配短语，并把最后一个词当作前缀。例如 <code>wireless stu</code> 可以匹配示例标题的开头。</td>
+			</tr>
+			<tr>
+					<td><code>multi_match</code></td>
+					<td>同一段输入可以查多个字段。例如 <code>fields: [&quot;title^2&quot;, &quot;summary&quot;]</code> 同时查标题与简介，并提高标题的评分权重。</td>
+			</tr>
+	</tbody>
+</table>
+<h4 id="332-关键字匹配按完整值查">A.2.2 关键字匹配：按完整值查<a class="anchor" href="#332-%e5%85%b3%e9%94%ae%e5%ad%97%e5%8c%b9%e9%85%8d%e6%8c%89%e5%ae%8c%e6%95%b4%e5%80%bc%e6%9f%a5">#</a></h4>
+<p>需要按完整标题查找商品时，可以在 <code>title.keyword</code> 上用 <code>term</code>。下面的条件命中示例商品。把值缩短为 <code>Wireless</code>，或者换成全小写，在此 mapping 下都不会命中。如果把原条件的字段改为 <code>title</code>，完整标题也无法命中，因为分词后没有保留这个完整词项。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{ <span style="color:#f92672">&#34;term&#34;</span>: { <span style="color:#f92672">&#34;title.keyword&#34;</span>: <span style="color:#e6db74">&#34;Wireless Studio Headphones&#34;</span> } }</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>常见查询</th>
+					<th>读法</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>term</code></td>
+					<td>匹配一个精确值，常用于 SKU、品牌和状态。</td>
+			</tr>
+			<tr>
+					<td><code>terms</code></td>
+					<td>匹配给定值中的任意一个，例如 <code>{&quot;terms&quot;:{&quot;brand&quot;:[&quot;Acme&quot;,&quot;Orbit&quot;]}}</code>。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">模式匹配</span></td>
+					<td><code>prefix</code>、<code>wildcard</code> 和 <code>regexp</code> 分别匹配词项的前缀、通配符模式和正则模式。例如 <code>{&quot;prefix&quot;:{&quot;title.keyword&quot;:&quot;Wireless&quot;}}</code> 查找完整标题以 Wireless 开头的商品。</td>
+			</tr>
+	</tbody>
+</table>
+<p>在官方分类中，这些操作属于<strong>词项级查询（term-level queries）</strong>。同组的 <code>range</code> 也常用于数值或日期字段，例如第 2.1 节用它筛选价格。<code>keyword</code> 是字段类型，<code>filter</code> 是执行上下文，两者可以独立选择：品牌精确值常作为硬条件放进 <code>filter</code>，也可以放进 <code>should</code> 为偏好的品牌加分。</p>
+<h3 id="61-五种查询语言">A.3 五种查询语言<a class="anchor" href="#61-%e4%ba%94%e7%a7%8d%e6%9f%a5%e8%af%a2%e8%af%ad%e8%a8%80">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th>语言</th>
+					<th>API 端点</th>
+					<th>描述</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><a href="https://www.elastic.co/docs/reference/query-languages/querydsl">Query DSL</a></td>
+					<td><code>/_search</code></td>
+					<td>Elasticsearch 用于复杂查询的主要语言，采用 JSON 语法。例如按标题搜耳机，同时限制品牌、价格和配送范围。</td>
+			</tr>
+			<tr>
+					<td><a href="https://www.elastic.co/docs/reference/query-languages/esql">ES|QL</a></td>
+					<td><code>/_query</code></td>
+					<td>一种用于过滤、转换和分析数据的管道查询语言。例如从访问日志中筛出 5xx 响应，再按服务统计错误数。</td>
+			</tr>
+			<tr>
+					<td><a href="https://www.elastic.co/docs/reference/query-languages/sql">SQL</a></td>
+					<td><code>/_sql</code></td>
+					<td>用熟悉的 <code>SELECT</code>、<code>WHERE</code>、<code>GROUP BY</code> 查询索引，适合报表工具读取行列结果。</td>
+			</tr>
+			<tr>
+					<td><a href="https://www.elastic.co/docs/reference/query-languages/eql">EQL</a></td>
+					<td><code>POST /&lt;index&gt;/_eql/search</code></td>
+					<td>查询事件或事件序列。时间字段默认为 <code>@timestamp</code>，可通过 <code>timestamp_field</code> 指定。事件类别默认为 <code>event.category</code>，也可用 <code>any</code> 匹配任意类别。</td>
+			</tr>
+			<tr>
+					<td><a href="https://www.elastic.co/docs/reference/query-languages/kql">KQL</a></td>
+					<td><code>/_search</code> 的 <code>query.kql</code></td>
+					<td>常用于 Kibana 搜索栏，例如 <code>service.name: checkout and http.response.status_code: 500</code>。Query DSL 的 <a href="https://github.com/elastic/elasticsearch/blob/v9.6.0/docs/reference/query-languages/query-dsl/query-dsl-kql-query.md"><code>kql</code> 子句</a>在 9.0 为预览，9.1 起正式可用。</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="62-其他查询用法速查">A.4 其他查询用法速查<a class="anchor" href="#62-%e5%85%b6%e4%bb%96%e6%9f%a5%e8%af%a2%e7%94%a8%e6%b3%95%e9%80%9f%e6%9f%a5">#</a></h3>
+<table>
+	<thead>
+			<tr>
+					<th><span style="white-space: nowrap">用法</span></th>
+					<th>常见子句</th>
+					<th>读成业务条件</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><span style="white-space: nowrap">复合查询</span></td>
+					<td><code>bool</code>、<code>dis_max</code></td>
+					<td>组合多个条件。<code>bool</code> 的组合规则见 A.1，<code>dis_max</code> 主要看匹配子句中的最高分。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">语义检索</span></td>
+					<td><code>match</code> 搭配 <code>semantic_text</code></td>
+					<td>在 9.6.0 中，需有可用的推理端点及相应许可。模型将文本编码为稠密或稀疏表示。“地铁上想安静听歌”可能召回“主动降噪耳机”。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">向量查询</span></td>
+					<td><code>knn</code></td>
+					<td>用查询向量在 <code>dense_vector</code> 字段中找近邻，例如上传商品图后找相似款。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">地理查询</span></td>
+					<td><code>geo_distance</code>、<code>geo_shape</code></td>
+					<td>根据经纬度找 3 公里内的门店，或检查配送区域与目标区域是否相交。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">平面形状查询</span></td>
+					<td><code>shape</code></td>
+					<td>用本地 x、y 坐标判断货架是否落在仓库平面图的拣货区内。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">关联查询</span></td>
+					<td><code>nested</code>、<code>has_child</code>、<code>has_parent</code></td>
+					<td>约束嵌套对象或父子文档，例如要求同一个商品规格同时满足颜色和尺码。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">位置查询</span></td>
+					<td><code>span_near</code>、<code>span_first</code></td>
+					<td>限定词项的距离、先后顺序或出现位置。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">专用查询</span></td>
+					<td><code>more_like_this</code>、<code>percolate</code></td>
+					<td>前者按示例文本找相似文档，后者检查一篇文档能匹配哪些已保存的查询规则。</td>
+			</tr>
+			<tr>
+					<td><span style="white-space: nowrap">匹配全部</span></td>
+					<td><code>match_all</code></td>
+					<td>所有文档均满足条件，常配合排序和分页浏览索引。</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="附录-b节点角色数据层与-ilm">附录 B：节点角色、数据层与 ILM<a class="anchor" href="#%e9%99%84%e5%bd%95-b%e8%8a%82%e7%82%b9%e8%a7%92%e8%89%b2%e6%95%b0%e6%8d%ae%e5%b1%82%e4%b8%8e-ilm">#</a></h2>
+<h3 id="22-节点职责与扩展">B.1 节点职责与扩展<a class="anchor" href="#22-%e8%8a%82%e7%82%b9%e8%81%8c%e8%b4%a3%e4%b8%8e%e6%89%a9%e5%b1%95">#</a></h3>
+<p>如果加机器是因为 <code>products</code> 的磁盘快满了，先看新节点的 <a href="https://www.elastic.co/docs/reference/elasticsearch/configuration-reference/node-settings"><code>node.roles</code></a>。即便集群认出了这台机器，角色配错了，商品分片也搬不过去。</p>
+<blockquote class='book-hint tip'>
+<p>每个 Elasticsearch 节点都能协调请求。设置 <code>node.roles: []</code> 后，该节点便成为<strong>专职协调节点</strong>，负责路由和分发请求，并归并结果。</p></blockquote><p>索引创建时可通过<a href="https://www.elastic.co/docs/reference/elasticsearch/index-settings/data-tier-allocation">层级偏好 <code>_tier_preference</code></a>指定分片优先放在哪一层。例如，<code>data_warm,data_hot</code> 表示优先选温层，缺少温层节点时回退到热层。在选定层内，ES 再按磁盘水位、主副分片分离等约束选择节点。</p>
+<blockquote class='book-hint tip'>
+<p>选择<a href="https://www.elastic.co/docs/manage-data/lifecycle/data-tiers">数据层</a>时，持续更新的商品目录适合内容层，日志等时序数据通常从热层开始写入。</p></blockquote><table>
+	<thead>
+			<tr>
+					<th>数据角色</th>
+					<th>分片分配与存储特点</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>data</code></td>
+					<td>通用角色，能承载任意一层的分片。即使同时配置了专用数据角色，该节点仍可参与所有层的分配。</td>
+			</tr>
+			<tr>
+					<td><code>data_content</code></td>
+					<td>普通索引默认选择内容层。例如，<code>products</code> 的分片可以分配到 <code>data_content</code> 或通用 <code>data</code> 节点。</td>
+			</tr>
+			<tr>
+					<td><code>data_hot</code></td>
+					<td>数据流新建的后备索引默认分配到热层。</td>
+			</tr>
+			<tr>
+					<td><code>data_warm</code></td>
+					<td>索引进入 ILM 温阶段时，迁移动作会将温层设为首选。</td>
+			</tr>
+			<tr>
+					<td><code>data_cold</code></td>
+					<td>可存放普通索引，也可完整挂载可搜索快照，依靠快照仓库恢复数据，节省本地副本空间。</td>
+			</tr>
+			<tr>
+					<td><code>data_frozen</code></td>
+					<td>通过 <a href="https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-searchable-snapshot"><code>searchable_snapshot</code></a> 部分挂载快照，查询时按需读取数据块并在本地缓存。</td>
+			</tr>
+	</tbody>
+</table>
+<table>
+	<thead>
+			<tr>
+					<th>管理与功能角色</th>
+					<th>职责与适用负载</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>master</code></td>
+					<td>参与主节点选举。当选节点管理索引元信息、集群成员和分片分配，并向集群发布状态。</td>
+			</tr>
+			<tr>
+					<td><code>voting_only</code></td>
+					<td>与 <code>master</code> 配合使用，参与选举投票和集群状态发布，主节点由其他具备当选资格的节点担任。</td>
+			</tr>
+			<tr>
+					<td><code>ingest</code></td>
+					<td>ES 5.0 引入的摄取角色。文档写入分片前，由摄取管道解析、提取或转换字段。</td>
+			</tr>
+			<tr>
+					<td><code>ml</code></td>
+					<td>运行机器学习作业和模型推理任务，可独立扩展计算与内存资源。</td>
+			</tr>
+			<tr>
+					<td><code>transform</code></td>
+					<td>执行数据转换任务，例如按实体汇总源索引，并将结果写入目标索引。</td>
+			</tr>
+			<tr>
+					<td><code>remote_cluster_client</code></td>
+					<td>作为客户端连接远端集群，支持跨集群搜索、跨集群复制等功能。</td>
+			</tr>
+	</tbody>
+</table>
+<p><a href="https://github.com/elastic/elasticsearch/blob/v9.6.0/server/src/main/java/org/elasticsearch/cluster/node/DiscoveryNodeRole.java">Elasticsearch 9.6.0 的源码</a>还定义了无状态部署使用的 <code>index</code> 和 <code>search</code> 角色。<code>index</code> 仅在无状态模式下默认启用，<code>search</code> 默认关闭。上表的自建集群示例由数据节点执行读写。</p>
+<h3 id="23-时序数据的热温冷分层">B.2 时序数据的热、温、冷分层<a class="anchor" href="#23-%e6%97%b6%e5%ba%8f%e6%95%b0%e6%8d%ae%e7%9a%84%e7%83%ad%e6%b8%a9%e5%86%b7%e5%88%86%e5%b1%82">#</a></h3>
+<p>排查写入被拒，通常只翻出错时段的日志。半年前的日志也许还得留着做趋势分析或审计，可要是都放在 NVMe SSD 上，就得一直按快盘的价钱存这批很少有人查的数据。</p>
+<p>图里假设首月日志放热层，第 2 到第 6 个月放温层，超过半年的进冷层。把分界定在一个月还是一周，可以翻一翻平时的查询，看看大家究竟会查多久以前的日志。</p>
+<figure>
+  <img src="/images/elasticsearch-overview/ilm-data-tiers.svg" alt="示例策略将首月日志放在高算力、快盘的热层，第 2 至 6 个月转入大容量 SSD 温层，超过 6 个月转入以大容量 HDD 为主的冷层。随着查询减少，每 TB 所需的计算、内存和存储成本也可降低。" style="display: block; width: 100%; height: auto;" />
+  <figcaption>日志的热、温、冷分层</figcaption>
+</figure>
+<p>ES 6.6 引入了<a href="https://www.elastic.co/docs/manage-data/lifecycle/index-lifecycle-management">索引生命周期管理（ILM）</a>。对于数据流，<strong>策略作用于各个后备索引</strong>。写索引滚动后，新日志写入新一代，上一代的分片可以按策略迁往温层或冷层，到期后整代删除。ES 7.10 为<a href="https://github.com/elastic/elasticsearch/blob/v7.10.0/x-pack/plugin/core/src/main/java/org/elasticsearch/xpack/core/DataTier.java">内容、热、温、冷四层</a>引入了专用节点角色。7.12 增加了<a href="https://github.com/elastic/elasticsearch/blob/v7.12.0/x-pack/plugin/core/src/main/java/org/elasticsearch/xpack/core/DataTier.java">冻结层角色 <code>data_frozen</code></a>，可以部分挂载可搜索快照，查询时按需读取数据。</p>
+<h3 id="55-日志热温分层存储">B.3 日志热温分层存储<a class="anchor" href="#55-%e6%97%a5%e5%bf%97%e7%83%ad%e6%b8%a9%e5%88%86%e5%b1%82%e5%ad%98%e5%82%a8">#</a></h3>
+<p>回到<a href="#5-elasticsearch-%e7%94%9f%e4%ba%a7%e9%9b%86%e7%be%a4%e8%a7%84%e5%88%92%e4%b8%8e%e6%95%85%e9%9a%9c%e8%af%8a%e6%96%ad">第 5 章的日志容量算例</a>。沿用 30 天保留期，在已有热层和温层节点的集群中，ILM 定期检查热层写索引。当最大主分片达到 40 GiB，或非空写索引满 1 天时，即可<a href="https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-rollover">滚动索引</a>。上一代索引从滚动时算起，满 7 天可<a href="https://www.elastic.co/docs/reference/elasticsearch/index-lifecycle-actions/ilm-migrate">迁入温层</a>，满 30 天可整代删除。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/_ilm/policy/app-log-30d</span></code>
+<code class="code-inline language-json">{
+  <span style="color:#f92672">&#34;policy&#34;</span>: {
+    <span style="color:#f92672">&#34;phases&#34;</span>: {
+      <span style="color:#f92672">&#34;hot&#34;</span>: {
+        <span style="color:#f92672">&#34;actions&#34;</span>: {
+          <span style="color:#f92672">&#34;rollover&#34;</span>: { <span style="color:#f92672">&#34;max_primary_shard_size&#34;</span>: <span style="color:#e6db74">&#34;40gb&#34;</span>, <span style="color:#f92672">&#34;max_age&#34;</span>: <span style="color:#e6db74">&#34;1d&#34;</span> }
+        }
+      },
+      <span style="color:#f92672">&#34;warm&#34;</span>: { <span style="color:#f92672">&#34;min_age&#34;</span>: <span style="color:#e6db74">&#34;7d&#34;</span>, <span style="color:#f92672">&#34;actions&#34;</span>: {} },
+      <span style="color:#f92672">&#34;delete&#34;</span>: { <span style="color:#f92672">&#34;min_age&#34;</span>: <span style="color:#e6db74">&#34;30d&#34;</span>, <span style="color:#f92672">&#34;actions&#34;</span>: { <span style="color:#f92672">&#34;delete&#34;</span>: {} } }
+    }
+  }
+}
+</code></pre></div>
+<p>只建好 <code>app-log-30d</code> 策略，下一代日志索引还用不上它。把策略名写进数据流匹配的索引模板，新建的后备索引才会按这里的设置走 ILM，每代 3 个主分片，每个配 1 个副本。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 创建或更新数据流模板，为新后备索引绑定 ILM 策略，设置 3 个主分片和 1 个副本。
+</span></code><code class="language-kibana"><strong class="kibana-method">PUT</strong> <span class="kibana-path">/_index_template/app-log-template</span></code>
+<code class="code-inline language-json">{
+  <span style="color:#f92672">&#34;index_patterns&#34;</span>: [<span style="color:#e6db74">&#34;logs-app-prod&#34;</span>],
+  <span style="color:#f92672">&#34;priority&#34;</span>: <span style="color:#ae81ff">501</span>,
+  <span style="color:#f92672">&#34;data_stream&#34;</span>: {},
+  <span style="color:#f92672">&#34;template&#34;</span>: {
+    <span style="color:#f92672">&#34;settings&#34;</span>: {
+      <span style="color:#f92672">&#34;index.lifecycle.name&#34;</span>: <span style="color:#e6db74">&#34;app-log-30d&#34;</span>,
+      <span style="color:#f92672">&#34;index.number_of_shards&#34;</span>: <span style="color:#ae81ff">3</span>,
+      <span style="color:#f92672">&#34;index.number_of_replicas&#34;</span>: <span style="color:#ae81ff">1</span>
+    },
+    <span style="color:#f92672">&#34;mappings&#34;</span>: {
+      <span style="color:#f92672">&#34;properties&#34;</span>: {
+        <span style="color:#f92672">&#34;@timestamp&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;date&#34;</span> },
+        <span style="color:#f92672">&#34;message&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;text&#34;</span> },
+        <span style="color:#f92672">&#34;service&#34;</span>: { <span style="color:#f92672">&#34;properties&#34;</span>: { <span style="color:#f92672">&#34;name&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;keyword&#34;</span> } } },
+        <span style="color:#f92672">&#34;labels&#34;</span>: { <span style="color:#f92672">&#34;type&#34;</span>: <span style="color:#e6db74">&#34;flattened&#34;</span> }
+      }
+    }
+  }
+}
+</code></pre></div>
+<p>想知道昨天那代日志走到哪一步，数据流建好后查 <code>_ilm/explain</code>，看对应后备索引的 <code>phase</code>、<code>action</code> 和 <code>step</code>。</p>
+<div class="highlight"><pre tabindex="0" class="kibana-console"><code class="code-inline language-json"><span style="color:#75715e">// 查看各代后备索引的 phase、action 和 step，确认生命周期执行到哪一步。
+</span></code><code class="language-kibana"><strong class="kibana-method">GET</strong> <span class="kibana-path">/logs-app-prod/_ilm/explain</span></code>
+</pre></div>
+<h2 id="7-参考资料">6. 参考资料<a class="anchor" href="#7-%e5%8f%82%e8%80%83%e8%b5%84%e6%96%99">#</a></h2>
+<ul>
+<li><a href="https://www.elastic.co/docs/manage-data/data-store">Elasticsearch 文档：索引、字段映射与数据流</a></li>
+<li><a href="https://www.elastic.co/docs/deploy-manage/distributed-architecture">Elasticsearch 文档：分布式架构与分片复制</a></li>
+<li><a href="https://www.elastic.co/docs/reference/query-languages">Elasticsearch 文档：查询语言总览</a></li>
+<li><a href="https://www.elastic.co/docs/api/elasticsearch">Elasticsearch REST API 参考</a></li>
+<li><a href="https://www.elastic.co/docs/manage-data/lifecycle">Elasticsearch 文档：数据生命周期管理</a></li>
+<li><a href="https://www.elastic.co/docs/deploy-manage/production-guidance">Elasticsearch 文档：生产环境的性能与可用性指南</a></li>
+<li><a href="https://www.elastic.co/docs/troubleshoot/elasticsearch">Elasticsearch 文档：集群故障排查</a></li>
+<li><a href="https://www.elastic.co/cn/blog/benchmarking-and-sizing-your-elasticsearch-cluster-for-logs-and-metrics">Elastic 博客：日志和指标集群的容量估算与压测</a></li>
+<li><a href="https://github.com/elastic/elasticsearch/tree/v9.6.0">Elasticsearch 9.6.0 源码</a></li>
+</ul>
+</div>
+</article>
+
+
+<section class="comment">
+  <div id="gitalk-container"></div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+  <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>
+  <script>
+      const gitalk = new Gitalk({
+          clientID: '7d8c8c91ae6aff3e46e7',
+          clientSecret: '0f0f2ea4fb6eb3067955823f06286e7d88509b9f',
+          repo: 'yeqown.github.io',
+          owner: 'yeqown',
+          admin: ['yeqown'],
+          id: "", 
+          distractionFreeMode: false 
+      });
+      (function () {
+          if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+              document.getElementById('gitalk-container').innerHTML = 'Gitalk comments not available by default when the website is previewed locally.';
+              return;
+          }
+          gitalk.render('gitalk-container');
+      })();
+  </script>
+</section>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+  <div>
+  
+  </div>
+  <div>
+  
+    <a href="/2026/10/13/local-https-with-mkcert/" class="flex align-center">
+      <span>本地快速启用 HTTPS</span>
+      <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
+    </a>
+  
+  </div>
+</div>
+ 
+        
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem;">
+  <span id="busuanzi_container_site_pv" style="margin-right: 10px;">
+    访问量<span id="busuanzi_value_site_pv"></span>
+  </span>
+  <span id="busuanzi_container_site_uv" style="margin-right: 10px;">
+    访客数<span id="busuanzi_value_site_uv"></span>
+  </span>
+</div>
+        
+  
+ 
+        
+  
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-核心概念">1. 核心概念</a>
+      <ul>
+        <li><a href="#11-从-mysql-理解-es-的数据模型">1.1 从 MySQL 理解 ES 的数据模型</a></li>
+        <li><a href="#12-集群内部的组织">1.2 集群内部的组织</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-查询语言">2. 查询语言</a>
+      <ul>
+        <li><a href="#31-请求结构">2.1 请求结构</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-读写流程">3. 读写流程</a>
+      <ul>
+        <li><a href="#41-新增文档与分片复制">3.1 新增文档与分片复制</a></li>
+        <li><a href="#42-搜索可见性">3.2 搜索可见性</a></li>
+        <li><a href="#43-更新文档">3.3 更新文档</a></li>
+        <li><a href="#44-跨分片搜索">3.4 跨分片搜索</a></li>
+        <li><a href="#24-es-架构的高可用">3.5 ES 架构的高可用</a></li>
+        <li><a href="#45-删除文档与磁盘空间回收">3.6 删除文档与磁盘空间回收</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-分布式集群架构">4. 生产环境部署架构</a>
+      <ul>
+        <li><a href="#21-生产环境部署架构">4.1 集群角色与请求路径</a></li>
+      </ul>
+    </li>
+    <li><a href="#5-elasticsearch-生产集群规划与故障诊断">5. Elasticsearch 生产集群规划与故障诊断</a>
+      <ul>
+        <li><a href="#51-估算集群容量">5.1 估算集群容量</a></li>
+        <li><a href="#52-需要多少主分片副本和磁盘">5.2 规划分片和数据节点</a></li>
+        <li><a href="#53-生产集群的节点角色与数量">5.3 生产集群的节点角色与数量</a></li>
+        <li><a href="#54-故障现象到诊断-api">5.4 故障现象到诊断 API</a></li>
+        <li><a href="#56-日志量增至三倍时如何扩容">5.5 在线扩容</a></li>
+      </ul>
+    </li>
+    <li><a href="#6-查询速查">附录 A：查询上下文、匹配方式与查询速查</a>
+      <ul>
+        <li><a href="#32-查询上下文与复合查询">A.1 查询上下文与复合查询</a></li>
+        <li><a href="#33-全文匹配与关键字匹配">A.2 全文匹配与关键字匹配</a></li>
+        <li><a href="#61-五种查询语言">A.3 五种查询语言</a></li>
+        <li><a href="#62-其他查询用法速查">A.4 其他查询用法速查</a></li>
+      </ul>
+    </li>
+    <li><a href="#附录-b节点角色数据层与-ilm">附录 B：节点角色、数据层与 ILM</a>
+      <ul>
+        <li><a href="#22-节点职责与扩展">B.1 节点职责与扩展</a></li>
+        <li><a href="#23-时序数据的热温冷分层">B.2 时序数据的热、温、冷分层</a></li>
+        <li><a href="#55-日志热温分层存储">B.3 日志热温分层存储</a></li>
+      </ul>
+    </li>
+    <li><a href="#7-参考资料">6. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

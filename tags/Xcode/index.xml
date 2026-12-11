@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Xcode on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/Xcode/</link>
+		<description>Recent content in Xcode on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 11 Jan 2018 18:11:23 +0000</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/Xcode/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>RN历险记</title>
+				<link>https://www.yeqown.xyz/2018/01/11/RN%E5%8E%86%E9%99%A9%E8%AE%B0/</link>
+				<pubDate>Thu, 11 Jan 2018 18:11:23 +0000</pubDate>
+				<guid>https://www.yeqown.xyz/2018/01/11/RN%E5%8E%86%E9%99%A9%E8%AE%B0/</guid>
+				<description>&lt;p&gt;讲述配置ReactNative的心酸历程&lt;/p&gt;&#xA;&lt;!-- more --&gt;&#xA;&lt;h3 id=&#34;程序猿长征第一步&#34;&gt;程序猿长征第一步&lt;a class=&#34;anchor&#34; href=&#34;#%e7%a8%8b%e5%ba%8f%e7%8c%bf%e9%95%bf%e5%be%81%e7%ac%ac%e4%b8%80%e6%ad%a5&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;根据官方文档来安装RN, 以及巨大无比的&lt;code&gt;Xcode Ver9.0.0&lt;/code&gt;&lt;/p&gt;&#xA;&lt;h3 id=&#34;错误一build-fail&#34;&gt;错误一：Build Fail&lt;a class=&#34;anchor&#34; href=&#34;#%e9%94%99%e8%af%af%e4%b8%80build-fail&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;可能描述不太一致, 但是原因都差不多, 文件缺失。&#xA;菜鸟想必看到这些个报错, 两眼一懵逼, 啥子情况, 怎么和官方的描述不一致, 一个及其简单的RN-Demo, 我就是想跑一下的喂！&lt;/p&gt;&#xA;&lt;p&gt;我遇到的情况, 分为两种：&lt;/p&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;其一是安装很慢, 之后失败&#xA;其二是安装很快, 然后失败&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;p&gt;经过反复的“瞎子”调整, 在多次更换react, react-native版本, 求助Google大叔无果之后。我开始了阅读输出日志的漫漫长路, 终于发现了build失败的元凶, &lt;code&gt;boost/xxx.hpp not found&lt;/code&gt;为啥找不到呢, 去文件夹一看, 才发现这些文件真的不存在&amp;hellip;&amp;hellip;&lt;/p&gt;&#xA;&lt;p&gt;好了知道错误, 就再Google下咯（其实我还去改过这些&lt;code&gt;#includ&amp;lt;boost/config/user.hpp&amp;gt;&lt;/code&gt; 0&amp;lt;~&amp;gt;0）这里就直接给出我找的结果吧: &lt;a href=&#34;http://cdn2.jianshu.io/p/2ef019a7e82a&#34;&gt;http://cdn2.jianshu.io/p/2ef019a7e82a&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;&lt;strong&gt;总的说来, 就是自动下载的的第三方库是残缺的&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;h3 id=&#34;错误二cfbundleidentifier-not-found&#34;&gt;错误二：CFBundleIdentifier not Found&lt;a class=&#34;anchor&#34; href=&#34;#%e9%94%99%e8%af%af%e4%ba%8ccfbundleidentifier-not-found&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;第二错误也是困扰了比较多人, 我遇到的只是导致这个情况的其中之一&lt;/p&gt;&#xA;&lt;p&gt;通过查看输出日志, 并没有发现什么有用的信息, 提示的是&lt;code&gt;Command Fail , balabala…&lt;/code&gt;&#xA;手动搜索了一下&lt;code&gt;PlistBuddy&lt;/code&gt;, 了解了下用法,  然后我手动执行了下命令, 居然可以！！！！什么情况, 那为什么提示错误信息？果断进入到文件夹中查看,果然文件是存在的那么为啥一个可以, 一个不可以呢？到这里, 大致猜到原因了, &lt;code&gt;没有找到文件&lt;/code&gt;&lt;/p&gt;&#xA;&lt;p&gt;再次以此为点求助Google大叔:&#xA;&lt;a href=&#34;http://blog.csdn.net/ohyeahhhh/article/details/54691512&#34;&gt;http://blog.csdn.net/ohyeahhhh/article/details/54691512&lt;/a&gt;&lt;/p&gt;&#xA;&lt;p&gt;这个坑就是, Xcode编译保存的路径和react-native-cli寻找的路径不一致, 通过修改路径就OK啦, 还有其他原因导致的这个fail 请参阅链接, 先搞清楚&lt;code&gt;react-native run-ios&lt;/code&gt;做了啥事.&lt;/p&gt;&#xA;&lt;p&gt;中间更多细节”虐“去~~~~, 感谢预先踩坑的前辈, 最终项目成功运行啦！&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

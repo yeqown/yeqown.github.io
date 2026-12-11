@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Contextvars on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/contextvars/</link>
+		<description>Recent content in Contextvars on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 26 Aug 2026 00:00:00 +0800</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/contextvars/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Python contextvars 的设计与实现：从 asyncio Task 到 CPython 3.14</title>
+				<link>https://www.yeqown.xyz/2026/08/26/python-contextvars-design-and-implementation/</link>
+				<pubDate>Wed, 26 Aug 2026 00:00:00 +0800</pubDate>
+				<guid>https://www.yeqown.xyz/2026/08/26/python-contextvars-design-and-implementation/</guid>
+				<description>&lt;p&gt;两个 asyncio Task 在同一线程里处理请求，日志函数怎样读到各自的 trace ID？Python 的 &lt;a href=&#34;https://docs.python.org/3.14/library/contextvars.html&#34;&gt;&lt;code&gt;contextvars&lt;/code&gt;&lt;/a&gt; 让请求入口绑定一次 trace ID，调用链里的日志函数就能从当前执行上下文读取它。普通函数调用和直接 &lt;code&gt;await&lt;/code&gt; 一个协程都沿用当前 Context，默认的 &lt;code&gt;asyncio.create_task()&lt;/code&gt; 则在创建子任务时复制当前 Context。&lt;/p&gt;&#xA;&lt;p&gt;这也是 Python 3.7 根据 &lt;a href=&#34;https://peps.python.org/pep-0567/&#34;&gt;PEP 567&lt;/a&gt; 引入上下文变量的原因。同一事件循环线程上的请求共享一份 &lt;code&gt;threading.local()&lt;/code&gt; 数据，而 asyncio 可以在每次恢复 Task 时进入它自己的 Context。&lt;/p&gt;&#xA;&lt;figure&gt;&#xA;  &lt;img&#xA;    src=&#34;https://www.yeqown.xyz/images/python-contextvars-design-and-implementation/contextvars-execution-model.svg&#34;&#xA;    alt=&#34;Task A 的 main() 直接等待 direct()，后者把 Context A 的 value 从 parent 改为 direct。默认创建 Task B 时，Context B 也获得 direct。随后 main() 在 A 中写入 parent-2 并调用 start.set()。child() 等到事件放行后，在 B 中写入 child。&#34;&#xA;    style=&#34;display: block; width: 100%; height: auto;&#34;&#xA;  /&gt;&#xA;  &lt;figcaption&gt;直接 await 的调用层级与创建子 Task 时的绑定快照&lt;/figcaption&gt;&#xA;&lt;/figure&gt;&#xA;&lt;p&gt;图中的父任务调用 &lt;code&gt;create_task()&lt;/code&gt; 时，变量的值是 &lt;code&gt;&amp;quot;direct&amp;quot;&lt;/code&gt;。即使父任务随后写入 &lt;code&gt;&amp;quot;parent-2&amp;quot;&lt;/code&gt;，子任务首次读取时仍得到 &lt;code&gt;&amp;quot;direct&amp;quot;&lt;/code&gt;，之后才写入自己的 &lt;code&gt;&amp;quot;child&amp;quot;&lt;/code&gt;。第 1.3 节的示例可以直接运行并观察这三个值。第 2 章结合 &lt;a href=&#34;https://github.com/python/cpython/commit/df793163d5821791d4e7caf88885a2c11a107986&#34;&gt;CPython 3.14.2 源码&lt;/a&gt; 解释这份隔离如何实现。&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

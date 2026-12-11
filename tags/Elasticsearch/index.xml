@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Elasticsearch on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/Elasticsearch/</link>
+		<description>Recent content in Elasticsearch on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 09 Dec 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/Elasticsearch/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序</title>
+				<link>https://www.yeqown.xyz/2026/12/09/elasticsearch-overview/</link>
+				<pubDate>Wed, 09 Dec 2026 00:00:00 +0000</pubDate>
+				<guid>https://www.yeqown.xyz/2026/12/09/elasticsearch-overview/</guid>
+				<description>&lt;p&gt;耳机从 499 元降到 399 元，调价接口已经返回成功。按商品 ID 查 Elasticsearch，读到的是 399 元，可商城搜索列表里还挂着 499 元。我会直接把商品 ID 填进 &lt;code&gt;_search&lt;/code&gt; 再查一次。如果这里也返回 499 元，价差在 ES 里就能复现。&lt;/p&gt;&#xA;&lt;p&gt;用四款耳机就能做这个实验。等新价出现在搜索结果里，再看这款耳机怎么从第四名升到第二名。关心机器该配多大的盘，可以直接看&lt;a href=&#34;#5-elasticsearch-%e7%94%9f%e4%ba%a7%e9%9b%86%e7%be%a4%e8%a7%84%e5%88%92%e4%b8%8e%e6%95%85%e9%9a%9c%e8%af%8a%e6%96%ad&#34;&gt;每天写入 100 GiB 日志的容量算例&lt;/a&gt;。&lt;/p&gt;&#xA;&lt;h2 id=&#34;1-核心概念&#34;&gt;1. 核心概念&lt;a class=&#34;anchor&#34; href=&#34;#1-%e6%a0%b8%e5%bf%83%e6%a6%82%e5%bf%b5&#34;&gt;#&lt;/a&gt;&lt;/h2&gt;&#xA;&lt;h3 id=&#34;11-从-mysql-理解-es-的数据模型&#34;&gt;1.1 从 MySQL 理解 ES 的数据模型&lt;a class=&#34;anchor&#34; href=&#34;#11-%e4%bb%8e-mysql-%e7%90%86%e8%a7%a3-es-%e7%9a%84%e6%95%b0%e6%8d%ae%e6%a8%a1%e5%9e%8b&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;如果商品目录存在 MySQL 里，一款耳机占表里的一行，标题和价格各占一列。换成 Elasticsearch（ES），这款耳机就是 &lt;code&gt;products&lt;/code&gt; 索引里的一篇文档，标题和价格是它的两个字段。&lt;/p&gt;&#xA;&lt;table&gt;&#xA;&#x9;&lt;thead&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;ES 概念&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;MySQL 类比&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;在 ES 中的含义&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/thead&gt;&#xA;&#x9;&lt;tbody&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;索引（index）&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;表&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;strong&gt;一组文档的逻辑集合&lt;/strong&gt;，有自己的名称、映射和设置。&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;文档（document）&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;行&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;一条可以独立写入、读取或删除的 JSON 记录。&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;字段（field）&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;列&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;文档中有名称的数据项。对象中的字段可以通过路径引用，例如 &lt;code&gt;service.name&lt;/code&gt;。&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;映射（mapping）&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;列定义&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;定义字段的类型以及为该字段建立索引的方式。&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;span style=&#34;white-space: nowrap&#34;&gt;索引设置（settings）&lt;/span&gt;&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;表级存储选项（部分对应）&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;配置整个索引的主分片数、副本数、刷新间隔和分析器等。&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;p&gt;标题里写的是 &lt;code&gt;Wireless Studio Headphones&lt;/code&gt;，顾客只输入 &lt;code&gt;headphones&lt;/code&gt;，也应该搜得到这款耳机。建 &lt;code&gt;products&lt;/code&gt; 时可以在 &lt;a href=&#34;https://www.elastic.co/docs/manage-data/data-store/mapping&#34;&gt;&lt;code&gt;mappings.properties&lt;/code&gt;&lt;/a&gt; 里把标题声明为 &lt;code&gt;text&lt;/code&gt;，用默认分析器就够了。要换成自定义分析器，再到 &lt;code&gt;settings.analysis&lt;/code&gt; 里定义它，并让标题字段引用它。写入时，分析器把标题拆成词项（term），Lucene 在倒排索引里记下每个词项出现在哪些文档中。&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

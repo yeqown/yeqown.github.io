@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>调度 on Yeqown</title>
+		<link>https://www.yeqown.xyz/tags/%E8%B0%83%E5%BA%A6/</link>
+		<description>Recent content in 调度 on Yeqown</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Wed, 08 Jul 2026 09:38:56 +0800</lastBuildDate>
+		
+			<atom:link href="https://www.yeqown.xyz/tags/%E8%B0%83%E5%BA%A6/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Kubernetes 拓扑感知调度与就近访问</title>
+				<link>https://www.yeqown.xyz/2026/07/08/Kubernetes%E6%8B%93%E6%89%91%E6%84%9F%E7%9F%A5%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%B0%B1%E8%BF%91%E8%AE%BF%E9%97%AE/</link>
+				<pubDate>Wed, 08 Jul 2026 09:38:56 +0800</pubDate>
+				<guid>https://www.yeqown.xyz/2026/07/08/Kubernetes%E6%8B%93%E6%89%91%E6%84%9F%E7%9F%A5%E8%B0%83%E5%BA%A6%E4%B8%8E%E5%B0%B1%E8%BF%91%E8%AE%BF%E9%97%AE/</guid>
+				<description>&lt;p&gt;&lt;code&gt;topologySpreadConstraints&lt;/code&gt; 和 &lt;code&gt;trafficDistribution&lt;/code&gt; 都在解决 Kubernetes 集群里的拓扑感知问题，但它们所在的层次不同：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;code&gt;topologySpreadConstraints&lt;/code&gt; 作用在调度阶段，决定 Pod 应该如何分散到不同的可用区（zone）、节点（node）或自定义拓扑域。&lt;/li&gt;&#xA;&lt;li&gt;&lt;code&gt;trafficDistribution&lt;/code&gt; 作用在 Service 转发阶段，决定客户端访问 Service 时是否优先选择同可用区或同节点的 Endpoint。&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;p&gt;前者解决“后端是否按拓扑域铺开”，后者解决“流量是否优先走近端后端”。如果只配置就近访问，而没有保证各个拓扑域内都有足够 Endpoint，最终很容易把局部流量压到少量 Pod 上。&lt;/p&gt;&#xA;&lt;!-- more --&gt;&#xA;&lt;p&gt;本文基于 Kubernetes v1.36 的文档和上游源码，先从使用方式讲起，再进入实现细节。&lt;/p&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;&lt;strong&gt;阅读说明&lt;/strong&gt;&lt;/p&gt;&#xA;&lt;p&gt;为了避免把不同版本和不同转发实现混在一起，本文先约定几个边界：&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Kubernetes 版本以 &lt;code&gt;v1.36.0&lt;/code&gt; 为准，源码片段也对应这个版本。其他小版本的字段状态、feature gate 和源码路径可能存在差异。&lt;/li&gt;&#xA;&lt;li&gt;&lt;code&gt;trafficDistribution&lt;/code&gt; 依赖 EndpointSlice hints，以及 kube-proxy 或兼容实现对这些 hints 的支持。若集群使用 eBPF dataplane、第三方 Service 实现或云厂商托管代理，需要以对应实现和实测结果为准。&lt;/li&gt;&#xA;&lt;li&gt;本文主要讨论 Kubernetes 原生的 Service 转发路径；Service Mesh 场景会单独说明，因为 mesh 数据面可能绕过 kube-proxy 自行选择 Endpoint。&lt;/li&gt;&#xA;&lt;li&gt;下文中的 API 字段和值保留英文，例如 &lt;code&gt;topologySpreadConstraints&lt;/code&gt;、&lt;code&gt;PreferSameZone&lt;/code&gt;；概念性表述优先使用中文，例如“可用区”“节点”“同可用区”“同节点”。第一次出现时会保留常见英文缩写，便于和官方文档对应。&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;/blockquote&gt;&lt;h2 id=&#34;1-背景可用区和跨区流量&#34;&gt;1. 背景：可用区和跨区流量&lt;a class=&#34;anchor&#34; href=&#34;#1-%e8%83%8c%e6%99%af%e5%8f%af%e7%94%a8%e5%8c%ba%e5%92%8c%e8%b7%a8%e5%8c%ba%e6%b5%81%e9%87%8f&#34;&gt;#&lt;/a&gt;&lt;/h2&gt;&#xA;&lt;h3 id=&#34;11-可用区是什么&#34;&gt;1.1 可用区是什么&lt;a class=&#34;anchor&#34; href=&#34;#11-%e5%8f%af%e7%94%a8%e5%8c%ba%e6%98%af%e4%bb%80%e4%b9%88&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;在云厂商的基础设施里，Region 通常表示一个地理区域，Availability Zone 表示 Region 内相互隔离的一组机房资源。不同可用区之间一般具备独立的供电、网络和故障边界，但仍然可以通过区域内网络互通。&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Golang学习笔记</title>
+				<link>https://www.yeqown.xyz/2018/04/08/Golang%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</link>
+				<pubDate>Sun, 08 Apr 2018 15:01:33 +0000</pubDate>
+				<guid>https://www.yeqown.xyz/2018/04/08/Golang%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/</guid>
+				<description>&lt;h3 id=&#34;目录&#34;&gt;目录&lt;a class=&#34;anchor&#34; href=&#34;#%e7%9b%ae%e5%bd%95&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;#Channel&#34;&gt;Channel&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;#Goroutine&#34;&gt;Goroutine&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;!-- more --&gt;&#xA;&lt;h3 id=&#34;channel&#34;&gt;Channel&lt;a class=&#34;anchor&#34; href=&#34;#channel&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;p&gt;一开始是在看channel的源码，结果发现里面含有一些抽象的描述（可能也就是我觉得。。。毕竟没有深入）&lt;/p&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;Do not change another G&amp;rsquo;s status while holding this lock&#xA;(in particular, do not ready a G), as this can deadlock&#xA;with stack shrinking.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;p&gt;其中&lt;code&gt;G&lt;/code&gt;是啥？我看着是很懵逼的，去google了一下，其实是goroutine相关的知识，那就把goroutine理解了先。&lt;/p&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;2020-04-13 填坑&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;p&gt;&lt;a href=&#34;https://www.yeqown.xyz/2020/04/13/channel-in-Go%e5%b0%8f%e7%bb%93/&#34;&gt;channel in go&lt;/a&gt;&lt;/p&gt;&#xA;&lt;h3 id=&#34;goroutine&#34;&gt;Goroutine&lt;a class=&#34;anchor&#34; href=&#34;#goroutine&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;blockquote class=&#39;book-hint &#39;&gt;&#xA;&lt;p&gt;G: 表示goroutine，存储了goroutine的执行stack信息、goroutine状态以及goroutine的任务函数等；另外G对象是可以重用的。&#xA;P: 表示逻辑processor，P的数量决定了系统内最大可并行的G的数量（前提：系统的物理cpu核数&amp;gt;=P的数量）；P的最大作用还是其拥有的各种G对象队列、链表、一些cache和状态。&#xA;M: 代表着真正的执行计算资源。在绑定有效的p后，进入schedule循环；而schedule循环的机制大致是从各种队列、p的本地队列中获取G，切换到G的执行栈上并执行G的函数，调用goexit做清理工作并回到m，如此反复。M并不保留G状态，这是G可以跨M调度的基础。M必须关联了P才能执行Go代码。&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;p&gt;结合下图更方便理解： &amp;ndash;源于Tonybai的博客，见参考资料。&lt;/p&gt;&#xA;&lt;figure&gt;&#xA;  &lt;img&#xA;    src=&#34;http://tonybai.com/wp-content/uploads/goroutine-scheduler-model.png&#34;&#xA;    alt=&#34;Goroutine调度原理图&#34;&#xA;    style=&#34;display: block; width: 100%; height: auto;&#34;&#xA;  /&gt;&#xA;&lt;/figure&gt;&#xA;&lt;h3 id=&#34;参考资料&#34;&gt;参考资料&lt;a class=&#34;anchor&#34; href=&#34;#%e5%8f%82%e8%80%83%e8%b5%84%e6%96%99&#34;&gt;#&lt;/a&gt;&lt;/h3&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://github.com/golang/go/blob/master/src/runtime/runtime2.go&#34;&gt;runtime/runtime2.go&lt;/a&gt;&lt;/li&gt;&#xA;&lt;li&gt;&lt;a href=&#34;https://tonybai.com/2017/06/23/an-intro-about-goroutine-scheduler/&#34;&gt;Tonybai-goroutine调度器&lt;/a&gt;&lt;/li&gt;&#xA;&lt;/ul&gt;</description>
+			</item>
+	</channel>
+</rss>
