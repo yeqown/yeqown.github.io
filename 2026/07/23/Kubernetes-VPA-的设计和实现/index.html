@@ -24,6 +24,7 @@ https://github.com/alex-shpak/hugo-book
 		<meta property="article:tag" content="VPA">
 		<meta property="article:tag" content="Autoscaling">
 		<meta property="article:tag" content="资源管理">
+		<meta property="article:tag" content="源码分析">
 
 
 	<meta itemprop="name" content="Kubernetes VPA 的设计和实现">
@@ -31,7 +32,7 @@ https://github.com/alex-shpak/hugo-book
 	<meta itemprop="datePublished" content="2026-07-23T00:00:00+08:00">
 	<meta itemprop="dateModified" content="2026-07-23T00:00:00+08:00">
 	<meta itemprop="wordCount" content="1304">
-	<meta itemprop="keywords" content="Kubernetes,VPA,Autoscaling,资源管理">
+	<meta itemprop="keywords" content="Kubernetes,VPA,Autoscaling,资源管理,源码分析">
 
 <title>Kubernetes VPA 的设计和实现 · Yeqown</title>
 <link rel="icon" href="/favicon.png" >
@@ -47,7 +48,7 @@ https://github.com/alex-shpak/hugo-book
 <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
   <meta name="referrer" content="no-referrer-when-downgrade">
   
-  <link rel="stylesheet" href="/journal.min.1243ddd7dfae1095f63b42e174d0870f579b5c86853519ac1a1f9b56abdde8e0.css">
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
 </head>
 <body dir="ltr" class="book-kind-page book-type-posts">
   <input type="checkbox" class="hidden toggle" id="menu-control" />
@@ -150,7 +151,7 @@ https://github.com/alex-shpak/hugo-book
 <article class="markdown book-post">
   <header class="journal-header">
     <div class="journal-meta">
-      <div><a href="/categories/Kubernetes/">Kubernetes</a> ／ <a href="/categories/%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/">源码分析</a></div>
+      <div><a href="/categories/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a></div>
       <time datetime="2026-07-23">2026 年 7 月 23 日</time>
       
     </div>
@@ -168,7 +169,7 @@ https://github.com/alex-shpak/hugo-book
       
     </h1>
     
-    <div class="journal-tags"><a href="/tags/Kubernetes/">Kubernetes</a> · <a href="/tags/VPA/">VPA</a> · <a href="/tags/Autoscaling/">Autoscaling</a> · <a href="/tags/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86/">资源管理</a></div>
+    <div class="journal-tags"><a href="/tags/Kubernetes/">Kubernetes</a> · <a href="/tags/VPA/">VPA</a> · <a href="/tags/Autoscaling/">Autoscaling</a> · <a href="/tags/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86/">资源管理</a> · <a href="/tags/%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/">源码分析</a></div>
     
   </header>
   <div class="book-post-content markdown-inner"><p><code>requests</code> 决定 Pod 能否被调度，也影响节点的装箱密度和资源抢占时的保障。它写进 PodSpec 后通常不会自行变化，工作负载却会随着业务迭代、流量起伏、缓存预热和依赖延迟不断改变。完全靠人工维护一组固定值，很快就会出现偏差，进而影响集群的资源利用率和稳定性。</p>

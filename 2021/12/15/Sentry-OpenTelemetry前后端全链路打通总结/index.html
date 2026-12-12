@@ -23,6 +23,7 @@ https://github.com/alex-shpak/hugo-book
 		<meta property="article:tag" content="Golang">
 		<meta property="article:tag" content="Sentry">
 		<meta property="article:tag" content="OpenTelemetry">
+		<meta property="article:tag" content="链路追踪">
 
 
 	<meta itemprop="name" content="Sentry&#43;OpenTelemetry前后端全链路打通总结">
@@ -30,7 +31,7 @@ https://github.com/alex-shpak/hugo-book
 	<meta itemprop="datePublished" content="2021-12-15T16:16:05+08:00">
 	<meta itemprop="dateModified" content="2021-12-15T16:16:05+08:00">
 	<meta itemprop="wordCount" content="364">
-	<meta itemprop="keywords" content="Golang,Sentry,OpenTelemetry">
+	<meta itemprop="keywords" content="Golang,Sentry,OpenTelemetry,链路追踪">
 
 <title>Sentry&#43;OpenTelemetry前后端全链路打通总结 · Yeqown</title>
 <link rel="icon" href="/favicon.png" >
@@ -46,7 +47,7 @@ https://github.com/alex-shpak/hugo-book
 <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
   <meta name="referrer" content="no-referrer-when-downgrade">
   
-  <link rel="stylesheet" href="/journal.min.1243ddd7dfae1095f63b42e174d0870f579b5c86853519ac1a1f9b56abdde8e0.css">
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
 </head>
 <body dir="ltr" class="book-kind-page book-type-posts">
   <input type="checkbox" class="hidden toggle" id="menu-control" />
@@ -132,7 +133,7 @@ https://github.com/alex-shpak/hugo-book
 <article class="markdown book-post">
   <header class="journal-header">
     <div class="journal-meta">
-      <div><a href="/categories/%E6%80%BB%E7%BB%93/">总结</a> ／ <a href="/categories/Tracing/">Tracing</a></div>
+      <div><a href="/categories/%E5%BE%AE%E6%9C%8D%E5%8A%A1/">微服务</a></div>
       <time datetime="2021-12-15">2021 年 12 月 15 日</time>
       
     </div>
@@ -150,7 +151,7 @@ https://github.com/alex-shpak/hugo-book
       
     </h1>
     
-    <div class="journal-tags"><a href="/tags/Golang/">Golang</a> · <a href="/tags/Sentry/">Sentry</a> · <a href="/tags/OpenTelemetry/">OpenTelemetry</a></div>
+    <div class="journal-tags"><a href="/tags/Golang/">Golang</a> · <a href="/tags/Sentry/">Sentry</a> · <a href="/tags/OpenTelemetry/">OpenTelemetry</a> · <a href="/tags/%E9%93%BE%E8%B7%AF%E8%BF%BD%E8%B8%AA/">链路追踪</a></div>
     
   </header>
   <div class="book-post-content markdown-inner"><p>自从微服务大行其道，容器化和k8s编排一统天下之后，&ldquo;可观测性&rdquo; 便被提出来。这个概念是指，对于应用或者容器的运行状况的掌控程度，其中分为了三个模块：<code>Metrics</code>、<code>Tracing</code>、<code>Logging</code>。Metrics 指应用采集的指标；Tracing 指应用的追踪；Logging 指应用的日志。</p>

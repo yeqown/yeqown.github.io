@@ -24,6 +24,7 @@ https://github.com/alex-shpak/hugo-book
 		<meta property="article:tag" content="Golang">
 		<meta property="article:tag" content="路由">
 		<meta property="article:tag" content="中间件">
+		<meta property="article:tag" content="源码分析">
 
 
 	<meta itemprop="name" content="Gin源码简要分析">
@@ -31,7 +32,7 @@ https://github.com/alex-shpak/hugo-book
 	<meta itemprop="datePublished" content="2020-01-21T10:05:57+08:00">
 	<meta itemprop="dateModified" content="2020-01-21T10:05:57+08:00">
 	<meta itemprop="wordCount" content="979">
-	<meta itemprop="keywords" content="Gin,Golang,路由,中间件">
+	<meta itemprop="keywords" content="Gin,Golang,路由,中间件,源码分析">
 
 <title>Gin源码简要分析 · Yeqown</title>
 <link rel="icon" href="/favicon.png" >
@@ -47,7 +48,7 @@ https://github.com/alex-shpak/hugo-book
 <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
   <meta name="referrer" content="no-referrer-when-downgrade">
   
-  <link rel="stylesheet" href="/journal.min.1243ddd7dfae1095f63b42e174d0870f579b5c86853519ac1a1f9b56abdde8e0.css">
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
 </head>
 <body dir="ltr" class="book-kind-page book-type-posts">
   <input type="checkbox" class="hidden toggle" id="menu-control" />
@@ -134,7 +135,7 @@ https://github.com/alex-shpak/hugo-book
 <article class="markdown book-post">
   <header class="journal-header">
     <div class="journal-meta">
-      <div><a href="/categories/%E6%80%BB%E7%BB%93/">总结</a></div>
+      <div><a href="/categories/%E7%BC%96%E7%A8%8B%E5%8E%9F%E7%90%86/">编程原理</a></div>
       <time datetime="2020-01-21">2020 年 1 月 21 日</time>
       
     </div>
@@ -152,7 +153,7 @@ https://github.com/alex-shpak/hugo-book
       
     </h1>
     
-    <div class="journal-tags"><a href="/tags/Gin/">Gin</a> · <a href="/tags/Golang/">Golang</a> · <a href="/tags/%E8%B7%AF%E7%94%B1/">路由</a> · <a href="/tags/%E4%B8%AD%E9%97%B4%E4%BB%B6/">中间件</a></div>
+    <div class="journal-tags"><a href="/tags/Gin/">Gin</a> · <a href="/tags/Golang/">Golang</a> · <a href="/tags/%E8%B7%AF%E7%94%B1/">路由</a> · <a href="/tags/%E4%B8%AD%E9%97%B4%E4%BB%B6/">中间件</a> · <a href="/tags/%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/">源码分析</a></div>
     
   </header>
   <div class="book-post-content markdown-inner"><h3 id="概述">概述<a class="anchor" href="#%e6%a6%82%e8%bf%b0">#</a></h3>
