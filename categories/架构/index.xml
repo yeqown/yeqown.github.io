@@ -10,9 +10,16 @@
 		
 		
 		
-			<lastBuildDate>Thu, 11 Dec 2025 14:05:17 +0800</lastBuildDate>
+			<lastBuildDate>Wed, 09 Sep 2026 00:00:00 +0800</lastBuildDate>
 		
 			<atom:link href="https://www.yeqown.xyz/categories/%E6%9E%B6%E6%9E%84/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>从 Kubernetes 资源声明到 Linux 内核：自上而下理解 cgroup v2</title>
+				<link>https://www.yeqown.xyz/2026/09/09/cgroup-top-down/</link>
+				<pubDate>Wed, 09 Sep 2026 00:00:00 +0800</pubDate>
+				<guid>https://www.yeqown.xyz/2026/09/09/cgroup-top-down/</guid>
+				<description>&lt;p&gt;假设一个转码容器的 CPU limit 设为 &lt;code&gt;2&lt;/code&gt;，配额周期是 100 ms。四个线程各占一个 CPU，连续跑了约 50 ms，明明还有视频帧等着处理，调度器却让它们停了下来。怎么确认是 CPU 配额用完了？&lt;/p&gt;&#xA;&lt;p&gt;同一个容器的内存 limit 是 &lt;code&gt;1Gi&lt;/code&gt;。用量碰到上限，转码进程却可能继续跑。两项限制都写在 Pod 清单里，到了内核，处理方式各不相同。&lt;/p&gt;</description>
+			</item>
 			<item>
 				<title>VictoriaLogs 设计与实现</title>
 				<link>https://www.yeqown.xyz/2025/12/11/%E7%90%86%E8%A7%A3VictoriaLogs%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%AE%9E%E7%8E%B0/</link>

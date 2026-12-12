@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="四个转码线程如何用完 2 个 CPU 的配额？从 Kubernetes 资源声明追到 cgroup v1 的调度和内存回收，再用同一个容器解释 v2 为什么统一层级，以及资源接口发生了哪些变化。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://www.yeqown.xyz/2026/09/09/cgroup-top-down/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="从 Kubernetes 资源声明到 Linux 内核：自上而下理解 cgroup v2">
+	<meta property="og:description" content="四个转码线程如何用完 2 个 CPU 的配额？从 Kubernetes 资源声明追到 cgroup v1 的调度和内存回收，再用同一个容器解释 v2 为什么统一层级，以及资源接口发生了哪些变化。">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-09-09T00:00:00+08:00">
+		<meta property="article:modified_time" content="2026-09-09T00:00:00+08:00">
+		<meta property="article:tag" content="Linux">
+		<meta property="article:tag" content="Cgroup">
+		<meta property="article:tag" content="容器">
+		<meta property="article:tag" content="资源管理">
+		<meta property="article:tag" content="Kubernetes">
+
+
+	<meta itemprop="name" content="从 Kubernetes 资源声明到 Linux 内核：自上而下理解 cgroup v2">
+	<meta itemprop="description" content="四个转码线程如何用完 2 个 CPU 的配额？从 Kubernetes 资源声明追到 cgroup v1 的调度和内存回收，再用同一个容器解释 v2 为什么统一层级，以及资源接口发生了哪些变化。">
+	<meta itemprop="datePublished" content="2026-09-09T00:00:00+08:00">
+	<meta itemprop="dateModified" content="2026-09-09T00:00:00+08:00">
+	<meta itemprop="wordCount" content="1287">
+	<meta itemprop="keywords" content="Linux,Cgroup,容器,资源管理,Kubernetes">
+
+<title>从 Kubernetes 资源声明到 Linux 内核：自上而下理解 cgroup v2 · Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://www.yeqown.xyz/2026/09/09/cgroup-top-down/">
+<link rel="stylesheet" href="/book.min.55f02af2b88c3650c3c2020771d0790e4099a4e96edf8e87ff7dd0098f84dc6b.css" integrity="sha256-VfAq8riMNlDDwgIHcdB5DkCZpOlu346H/33QCY&#43;E3Gs=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.9d2c37d77d9664d96feb83d69ea71f3e41cd4338c47e68b1809cf0b2ec58938a.js" integrity="sha256-nSw3132WZNlv64PWnqcfPkHNQzjEfmixgJzwsuxYk4o=" crossorigin="anonymous"></script>
+
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+  <meta name="referrer" content="no-referrer-when-downgrade">
+  
+  <link rel="stylesheet" href="/journal.min.1243ddd7dfae1095f63b42e174d0870f579b5c86853519ac1a1f9b56abdde8e0.css">
+</head>
+<body dir="ltr" class="book-kind-page book-type-posts">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a class="journal-brand" href="/">
+        
+          <img src="/favicon.png" alt="" width="40" height="40">
+        
+        <span>Yeqown</span>
+      </a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>从 Kubernetes 资源声明到 Linux 内核：自上而下理解 cgroup v2</h3>
+
+  <label for="toc-control">
+    
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-从工作负载的资源声明出发">1. 从工作负载的资源声明出发</a>
+      <ul>
+        <li><a href="#11-资源配置与职责边界">1.1 资源配置与职责边界</a></li>
+        <li><a href="#12-节点上的资源接口">1.2 节点上的资源接口</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-cgroup-在-linux-系统中的位置">2. cgroup 在 Linux 系统中的位置</a>
+      <ul>
+        <li><a href="#21-从-cgroupfs-到内核-controller">2.1 从 cgroupfs 到内核 controller</a></li>
+        <li><a href="#22-cpu-控制器">2.2 CPU 控制器</a></li>
+        <li><a href="#23-memory-控制器">2.3 Memory 控制器</a></li>
+        <li><a href="#24-io-控制器">2.4 I/O 控制器</a></li>
+        <li><a href="#25-其他-v1-控制器">2.5 其他 v1 控制器</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-cgroup-v2-的设计与接口">3. cgroup v2 的设计与接口</a>
+      <ul>
+        <li><a href="#31-多棵树难以协同记账">3.1 多棵树难以协同记账</a></li>
+        <li><a href="#32-同一进程的线程分属多组">3.2 同一进程的线程分属多组</a></li>
+        <li><a href="#33-内存触限与-oom-难以细控">3.3 内存触限与 OOM 难以细控</a></li>
+        <li><a href="#34-接口分散子树难以委派">3.4 接口分散，子树难以委派</a></li>
+        <li><a href="#35-总结">3.5 总结</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-参考资料">4. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+<article class="markdown book-post">
+  <header class="journal-header">
+    <div class="journal-meta">
+      <div><a href="/categories/%E6%9E%B6%E6%9E%84/">架构</a> ／ <a href="/categories/%E6%BA%90%E7%A0%81%E5%88%86%E6%9E%90/">源码分析</a></div>
+      <time datetime="2026-09-09">2026 年 9 月 9 日</time>
+      
+    </div>
+    
+    <h1>
+      
+        
+          
+          
+          <span style="font-size:min(3rem,4.306436990027198cqi)">从 Kubernetes 资源声明到 Linux 内核</span>
+          
+        
+      
+        
+          
+          
+          <small style="font-size:min(1.85rem,7.08955223880597cqi)">自上而下理解 cgroup v2</small>
+        
+      
+    </h1>
+    
+    <div class="journal-tags"><a href="/tags/Linux/">Linux</a> · <a href="/tags/cgroup/">Cgroup</a> · <a href="/tags/%E5%AE%B9%E5%99%A8/">容器</a> · <a href="/tags/%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86/">资源管理</a> · <a href="/tags/Kubernetes/">Kubernetes</a></div>
+    
+  </header>
+  <div class="book-post-content markdown-inner"><p>假设一个转码容器的 CPU limit 设为 <code>2</code>，配额周期是 100 ms。四个线程各占一个 CPU，连续跑了约 50 ms，明明还有视频帧等着处理，调度器却让它们停了下来。怎么确认是 CPU 配额用完了？</p>
+<p>同一个容器的内存 limit 是 <code>1Gi</code>。用量碰到上限，转码进程却可能继续跑。两项限制都写在 Pod 清单里，到了内核，处理方式各不相同。</p>
+<blockquote class='book-hint '>
+<p><strong>示例环境</strong>　假设节点运行 Kubernetes v1.34.0、runc 1.3.2 和 Linux v6.16，已启用 CPU 带宽配额。前两章使用 cgroup v1，相关控制器均已挂载。第三章对照 cgroup v2。</p>
+</blockquote><h2 id="1-从工作负载的资源声明出发">1. 从工作负载的资源声明出发<a class="anchor" href="#1-%e4%bb%8e%e5%b7%a5%e4%bd%9c%e8%b4%9f%e8%bd%bd%e7%9a%84%e8%b5%84%e6%ba%90%e5%a3%b0%e6%98%8e%e5%87%ba%e5%8f%91">#</a></h2>
+<h3 id="11-资源配置与职责边界">1.1 资源配置与职责边界<a class="anchor" href="#11-%e8%b5%84%e6%ba%90%e9%85%8d%e7%bd%ae%e4%b8%8e%e8%81%8c%e8%b4%a3%e8%be%b9%e7%95%8c">#</a></h3>
+<p>这段配置取自转码容器的 Pod 清单。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#f92672">resources</span>:
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">requests</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">cpu</span>: <span style="color:#ae81ff">500m</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">memory</span>: <span style="color:#ae81ff">512Mi</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">limits</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">cpu</span>: <span style="color:#e6db74">&#34;2&#34;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">memory</span>: <span style="color:#ae81ff">1Gi</span></span></span></code></pre></div><p>从提交 Pod 到容器开始转码，这些参数会经过三个环节。</p>
+<table>
+	<thead>
+			<tr>
+					<th>阶段</th>
+					<th>资源决策</th>
+					<th>执行方</th>
+					<th>cgroup</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>准入</td>
+					<td>配额是否允许提交</td>
+					<td>准入控制器</td>
+					<td>不参与</td>
+			</tr>
+			<tr>
+					<td>调度</td>
+					<td>哪个节点有余量</td>
+					<td>调度器</td>
+					<td>不参与</td>
+			</tr>
+			<tr>
+					<td>节点执行</td>
+					<td>如何分配和限制资源</td>
+					<td>kubelet、运行时与内核</td>
+					<td>执行约束</td>
+			</tr>
+	</tbody>
+</table>
+<p>调度器按 request 核算节点容量，给这个容器计入半个 CPU（<code>500m</code>）和 <code>512Mi</code> 内存。Pod 启动后，如果同一 Pod 里的容器争用 CPU，request 较大的通常能分到更多 CPU 时间。CPU 空闲时，申请了 <code>500m</code> 的容器也能用满一个 CPU。</p>
+<p>limit 则由节点上的内核执行。<code>2</code> 限制的是所有转码线程合计能用的 CPU 时间。内存上限 <code>1Gi</code> 换算成字节后，运行时把 <code>1073741824</code> 写入容器所在内存组的 <code>memory.limit_in_bytes</code>。内核在实际分配页面时逐步记账。</p>
+<p><code>memory.limit_in_bytes</code> 是 <strong>cgroupfs</strong>（cgroup filesystem）里的一个文件。Linux 通过这个虚拟文件系统向用户空间提供 cgroup API。每个目录代表一个组，读写目录里的文件就能管理进程归属、设置限额和查询用量。</p>
+<figure>
+  <img
+    src="/images/cgroup-top-down/resource-control-chain.svg"
+    alt="scheduler 根据 request 核算容量并选定节点，kubelet 和运行时在该节点写入 cgroupfs 参数，由内核执行 CPU 调度与内存回收"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>资源声明从调度到节点执行的路径</figcaption>
+</figure>
+<h3 id="12-节点上的资源接口">1.2 节点上的资源接口<a class="anchor" href="#12-%e8%8a%82%e7%82%b9%e4%b8%8a%e7%9a%84%e8%b5%84%e6%ba%90%e6%8e%a5%e5%8f%a3">#</a></h3>
+<p>Pod 绑定到节点后，kubelet 通过容器运行时接口（CRI）把资源参数交给运行时。以 runc 为例，它根据 <a href="https://github.com/opencontainers/runtime-spec/blob/v1.2.1/config-linux.md">OCI 容器配置</a> 设置资源限制，并把容器进程放入指定的 cgroup。</p>
+<table>
+	<thead>
+			<tr>
+					<th>接口</th>
+					<th>可以查到什么</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Pod 清单</td>
+					<td>容器声明的 CPU 和内存 request、limit</td>
+			</tr>
+			<tr>
+					<td>OCI 配置</td>
+					<td><code>linux.resources</code> 中的资源参数和 <code>linux.cgroupsPath</code> 指定的组路径</td>
+			</tr>
+			<tr>
+					<td>/proc/&lt;pid&gt;/cgroup</td>
+					<td>进程主线程在各个控制器层级中的组路径</td>
+			</tr>
+			<tr>
+					<td>cgroupfs</td>
+					<td>对应组的配额、用量和限流计数</td>
+			</tr>
+	</tbody>
+</table>
+<p>在 v1 节点上排查限流，先看 <code>/proc/&lt;pid&gt;/cgroup</code>。CPU 和内存控制器可以分别挂载，进程在两棵树上的路径也可能不同。查 CPU 配额看 cpu 那一行，查内存上限看 memory 那一行。如果同一进程的线程分属不同的组，还要通过 <code>/proc/&lt;pid&gt;/task/&lt;tid&gt;/cgroup</code> 查看各线程的归属。</p>
+<p>查到 cgroup 路径，也只能确定资源归属。进程能看见哪些文件、可以调用哪些系统接口，还要看容器用到的其他内核机制。</p>
+<table>
+	<thead>
+			<tr>
+					<th>目标</th>
+					<th>主要机制</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>资源管理</td>
+					<td>cgroup 对 CPU、内存、I/O 和线程数量记账或施加约束</td>
+			</tr>
+			<tr>
+					<td>视图隔离</td>
+					<td>PID、network、mount 等 namespace</td>
+			</tr>
+			<tr>
+					<td>系统调用过滤</td>
+					<td>seccomp</td>
+			</tr>
+			<tr>
+					<td>对象访问控制</td>
+					<td>LSM，例如 SELinux、AppArmor</td>
+			</tr>
+			<tr>
+					<td>特权拆分</td>
+					<td>Linux capabilities</td>
+			</tr>
+			<tr>
+					<td>根文件系统与挂载布局</td>
+					<td>mount namespace、<code>pivot_root</code> / <code>chroot</code>、VFS</td>
+			</tr>
+	</tbody>
+</table>
+<p>同一项操作也可能受多种机制约束。即使容器里能看到某个设备节点，devices 控制器仍可以按设备类型和主次设备号限制读、写和创建设备节点的权限。</p>
+<h2 id="2-cgroup-在-linux-系统中的位置">2. cgroup 在 Linux 系统中的位置<a class="anchor" href="#2-cgroup-%e5%9c%a8-linux-%e7%b3%bb%e7%bb%9f%e4%b8%ad%e7%9a%84%e4%bd%8d%e7%bd%ae">#</a></h2>
+<p>运行时写完配额就可以关闭文件。之后即使它退出，内核仍会按组限制 CPU 用量。分组关系和配额都保存在内核里，无需后台守护进程维持。</p>
+<h3 id="21-从-cgroupfs-到内核-controller">2.1 从 cgroupfs 到内核 controller<a class="anchor" href="#21-%e4%bb%8e-cgroupfs-%e5%88%b0%e5%86%85%e6%a0%b8-controller">#</a></h3>
+<p>在 CPU 层级里，<code>cgroup.procs</code> 和 <code>cpu.cfs_quota_us</code> 分别决定哪些线程共享配额、每个周期合计能运行多久。</p>
+<p>假设 v1 的 CPU 层级挂载在 <code>/sys/fs/cgroup/cpu</code>。运行时在这里创建 <code>transcode</code> 目录，cgroup core 随之建组，CPU 控制器为它<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/core.c#L9118-L9134">创建对应的调度组</a>（<code>task_group</code>）。</p>
+<figure>
+  <img
+    src="/images/cgroup-top-down/cgroup-kernel-architecture.svg"
+    alt="运行时通过 cgroupfs 写入 PID 和 CPU 配额。内核把进程中的两个线程关联到同一调度组，调度器按组扣减配额并限流，运行时通过 cpu.stat 读取限流统计。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>cgroup v1 的 CPU 配额与记账流程（以一个进程、两个线程为例）</figcaption>
+</figure>
+<p>写入 <code>transcode/cpu.cfs_quota_us</code> 时，虚拟文件系统层（VFS）经由 kernfs 把请求交给 cgroup core。<strong>文件名决定调用哪个回调，目录决定修改哪个组。</strong> CPU 控制器在 <a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/core.c#L9812-L9844"><code>cpu_legacy_files</code> 文件表</a> 里注册读写回调，cgroup core 把该目录对应的 CPU 控制器状态（<code>css</code>）传给回调。</p>
+<p>周期设为 100 ms 后，再写入 <code>200000</code>，<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/core.c#L9603-L9607">写回调</a>就会通过 <code>css_tg(css)</code> 找到调度组，把每周期的配额设为 200 ms。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>write(transcode/cpu.cfs_quota_us, &#34;200000&#34;)
+</span></span><span style="display:flex;"><span>  -&gt; cpu_cfs_quota_write_s64()
+</span></span><span style="display:flex;"><span>  -&gt; tg_set_cfs_quota(css_tg(css), 200000)
+</span></span><span style="display:flex;"><span>  -&gt; tg_set_cfs_bandwidth()
+</span></span><span style="display:flex;"><span>  -&gt; 更新 task_group 的 cfs_bandwidth.quota</span></span></code></pre></div><p>写入 <code>transcode/cgroup.procs</code> 的是转码进程的 PID。cgroup core 会把这个进程的所有线程移入 <code>/transcode</code>。如果内存控制器单独挂载，这次操作不会改变线程所属的内存组。</p>
+<p>每个线程都通过 <a href="https://github.com/torvalds/linux/blob/v6.16/include/linux/sched.h"><code>task_struct</code> 的 <code>cgroups</code> 字段</a> 引用一个 <code>css_set</code>，记录自己在各个控制器下的归属。</p>
+<blockquote class='book-hint tip'>
+<p>Linux 用一个 <code>task_struct</code> 表示一个可独立调度的任务（task）。图中两个线程的线程 ID（TID）分别是 4101 和 4102，各有一个 <code>task_struct</code>。它们调用 <code>getpid()</code> 得到的都是进程 ID 4101，也就是线程组 ID（TGID）。</p></blockquote><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// include/linux/sched.h
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> task_struct {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> css_set __rcu <span style="color:#f92672">*</span>cgroups;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> list_head cg_list;
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// ...
+</span></span></span><span style="display:flex;"><span>};</span></span></code></pre></div><p><code>css</code> 是 cgroup subsystem state 的缩写。<a href="https://github.com/torvalds/linux/blob/v6.16/include/linux/cgroup-defs.h"><code>cgroup-defs.h</code></a> 中的三个结构记录了线程和目录各自引用的控制器状态。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// include/linux/cgroup-defs.h，字段经过裁剪
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> cgroup_subsys_state {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> cgroup <span style="color:#f92672">*</span>cgroup;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> cgroup_subsys <span style="color:#f92672">*</span>ss;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> cgroup_subsys_state <span style="color:#f92672">*</span>parent;
+</span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> css_set {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> cgroup_subsys_state <span style="color:#f92672">*</span>subsys[CGROUP_SUBSYS_COUNT];
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> list_head tasks;
+</span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> cgroup {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> kernfs_node <span style="color:#f92672">*</span>kn;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">struct</span> cgroup_subsys_state __rcu <span style="color:#f92672">*</span>subsys[CGROUP_SUBSYS_COUNT];
+</span></span><span style="display:flex;"><span>};</span></span></code></pre></div><p><code>cgroup</code> 和 <code>css_set</code> 各有一个按控制器索引的 <code>subsys[]</code> 数组。对已经加入 <code>/transcode</code> 的线程，沿目录和线程两条路径查 <code>cpu_cgrp_id</code>，找到的是<strong>同一个调度组内嵌的 <code>css</code></strong>。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>transcode/  -&gt; cgroup.subsys[cpu_cgrp_id]         -&gt; task_group.css
+</span></span><span style="display:flex;"><span>task_struct -&gt; cgroups -&gt; subsys[cpu_cgrp_id]     -&gt; task_group.css</span></span></code></pre></div><p>换一个索引，内核就能独立找到线程所属的内存组或 I/O 组。它们的 <code>css</code> 分别嵌在 <code>mem_cgroup</code> 和 <code>blkcg</code> 中。</p>
+<p>各控制器都通过 cgroupfs 提供配置和统计接口，检查限额的时机则取决于线程正在做什么。</p>
+<table>
+	<thead>
+			<tr>
+					<th>控制器</th>
+					<th>内核位置</th>
+					<th>何时介入</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>CPU</td>
+					<td>公平调度器</td>
+					<td>结算运行时间，检查队列的剩余额度</td>
+			</tr>
+			<tr>
+					<td>Memory</td>
+					<td>内存管理子系统</td>
+					<td>为新分配的页面记账时检查内存上限</td>
+			</tr>
+			<tr>
+					<td>I/O</td>
+					<td>块设备层</td>
+					<td>提交读写请求时检查设备的可用额度</td>
+			</tr>
+			<tr>
+					<td>pids</td>
+					<td>任务创建路径</td>
+					<td>创建新进程或线程前检查剩余名额</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="22-cpu-控制器">2.2 CPU 控制器<a class="anchor" href="#22-cpu-%e6%8e%a7%e5%88%b6%e5%99%a8">#</a></h3>
+<p>线程加入 <code>/transcode</code> 时，CPU 控制器通知调度器<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/core.c#L9052-L9072">更新线程的调度组</a>。调度器把从 <code>css_set</code> 找到的 <code>task_group</code> 记在该线程的 <code>sched_task_group</code> 字段里。此后调度线程就不用再查配额文件了。</p>
+<p>转码容器同时配了 <code>500m</code> 的 request 和 <code>2</code> 的 limit。前者影响争用时的相对份额，后者即使在其他 CPU 空闲时也能让转码线程停下来。</p>
+<h4 id="221-兄弟组怎样分享-cpu">2.2.1 兄弟组怎样分享 CPU<a class="anchor" href="#221-%e5%85%84%e5%bc%9f%e7%bb%84%e6%80%8e%e6%a0%b7%e5%88%86%e4%ba%ab-cpu">#</a></h4>
+<p><a href="https://github.com/kubernetes/kubernetes/blob/v1.34.0/pkg/kubelet/cm/helpers_linux.go#L87-L104">kubelet 的 <code>MilliCPUToShares()</code></a> 按每个 CPU 对应 1024 shares 换算。转码容器申请了 <code>500m</code>，所以 <code>cpu.shares</code> 是 <code>500 × 1024 / 1000 = 512</code>。</p>
+<p>假设同一父组下的另一个容器申请了 1 个 CPU，对应 1024 shares。两个容器各有一个持续可运行的普通线程，都只能在同一个 CPU 上跑，配额也都充足。长时间看，两个容器分到的 CPU 时间之比接近 1∶2。另一个线程一旦睡眠，转码线程就能用满这个 CPU。</p>
+<p>单看 512 shares 算不出容器每秒能跑多久。还得看谁在争用，以及父组自己能分到多少 CPU 时间。</p>
+<h4 id="222-四个线程怎样用完两个-cpu-的配额">2.2.2 四个线程怎样用完两个 CPU 的配额<a class="anchor" href="#222-%e5%9b%9b%e4%b8%aa%e7%ba%bf%e7%a8%8b%e6%80%8e%e6%a0%b7%e7%94%a8%e5%ae%8c%e4%b8%a4%e4%b8%aa-cpu-%e7%9a%84%e9%85%8d%e9%a2%9d">#</a></h4>
+<p>在 <a href="https://docs.kernel.org/6.16/scheduler/sched-bwc.html">CPU 带宽控制</a> 的配置中，<code>cpu.cfs_period_us=100000</code> 表示周期长 100 ms。limit 为 <code>2</code>，整组普通线程每周期合计可用 <code>2 × 100 ms = 200 ms</code>，对应 <code>cpu.cfs_quota_us=200000</code>。</p>
+<p>同一个调度组在每个 CPU 上各有一个公平调度运行队列（<code>cfs_rq</code>）。各队列按需从全组的配额中<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/fair.c#L5743-L5808">分批领取运行时间</a>。线程实际跑了多久，调度器就从本地队列的 <code>runtime_remaining</code> 里<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/fair.c#L5783-L5808">扣掉多久</a>。</p>
+<p>假设四个转码线程从周期开始就各占一个 CPU。每过 1 ms，全组就用掉约 4 ms 的 CPU 时间。<code>200 ms ÷ 4 = 50 ms</code>，只过了半个周期，配额就用完了。线程得等到配额补充后才能继续处理下一帧。</p>
+<p>本地队列的余额用完，又从组里领不到更多时间，调度器才会<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/fair.c#L6465-L6481">暂停调度该队列中的线程</a>。其他 CPU 上的队列还能用完各自的余额。<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/fair.c#L6251-L6300">新周期开始时</a>，调度器补充全组的配额，重新分到时间的队列随即解除限流。</p>
+<p>调度器把限流情况记在 <code>task_group</code> 的 <code>cfs_bandwidth</code> 里。运行时读取 <code>transcode/cpu.stat</code>，CPU 控制器就通过 <a href="https://github.com/torvalds/linux/blob/v6.16/kernel/sched/core.c#L9717-L9724"><code>cpu_cfs_stat_show()</code></a> 返回这些计数。</p>
+<p>在转码前后各读一次 <code>cpu.stat</code>，比较同一段时间里 <code>nr_throttled</code> 和 <code>nr_periods</code> 的增量，就知道经过的周期里有多少发生了限流。<code>throttled_time</code> 的增量是各 CPU 上该组运行队列的限流时长之和。要看线程实际跑了多久，再取 <a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v1/cpuacct.html"><code>cpuacct.usage</code></a> 的增量。</p>
+<p>这几个文件可能分属不同的挂载点。查配额和限流看 CPU 控制器，查用量看 cpuacct，查线程能在哪些 CPU 上运行看 cpuset。</p>
+<table>
+	<thead>
+			<tr>
+					<th>v1 文件</th>
+					<th>含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>cpu.shares</td>
+					<td>公平调度时兄弟组之间的相对权重，默认 1024。</td>
+			</tr>
+			<tr>
+					<td>cpu.cfs_quota_us</td>
+					<td>每周期全组可消耗的 CPU 时间，单位为微秒。写入 <code>-1</code> 取消本级配额。</td>
+			</tr>
+			<tr>
+					<td>cpu.cfs_period_us</td>
+					<td>补充配额的周期，单位为微秒。例如 <code>100000</code> 表示每 100 ms 补充一次。</td>
+			</tr>
+			<tr>
+					<td>cpu.stat</td>
+					<td>限流统计。<code>nr_periods</code> 记录带宽控制周期数，<code>nr_throttled</code> 记录发生限流的周期数，<code>throttled_time</code> 记录累计限流纳秒数。</td>
+			</tr>
+			<tr>
+					<td>cpuacct.usage</td>
+					<td>cpuacct 控制器统计的累计 CPU 时间，单位为纳秒。</td>
+			</tr>
+			<tr>
+					<td>cpuacct.stat</td>
+					<td><code>user</code> 和 <code>system</code> 分别记录用户态和内核态时间，单位为 <code>USER_HZ</code> 时钟节拍。</td>
+			</tr>
+			<tr>
+					<td>cpuset.cpus</td>
+					<td>cpuset 控制器允许使用的逻辑 CPU 编号，如 <code>0-3,8</code>。</td>
+			</tr>
+			<tr>
+					<td>cpuset.mems</td>
+					<td>cpuset 控制器允许分配内存的 NUMA 节点编号，如 <code>0-1</code>。</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="23-memory-控制器">2.3 Memory 控制器<a class="anchor" href="#23-memory-%e6%8e%a7%e5%88%b6%e5%99%a8">#</a></h3>
+<p>转码线程为下一帧申请了一段匿名内存。第一次写入尚未分配的页面时，线程触发缺页异常，内核分配新页并尝试把它<a href="https://github.com/torvalds/linux/blob/v6.16/mm/memcontrol.c#L2302-L2373">记入相应的内存组</a>。</p>
+<p>如果记上这一页就会超过 <code>memory.limit_in_bytes</code>，内核可以先从触限的组里回收内存，比如丢弃能从磁盘重新读取的干净文件页。如果能腾出足够空间，转码就能继续。要是回收后仍然分配不了，内核才可能触发组内 OOM，选择进程终止。</p>
+<p><a href="https://github.com/torvalds/linux/blob/v6.16/mm/memcontrol-v1.c">排查内存触限</a>时，别把触限和 OOM kill 混为一谈。<code>memory.failcnt</code> 增长，说明这个组碰过上限。<code>memory.oom_control</code> 里的 <code>oom_kill</code> 记录组内进程被 OOM killer 终止的次数。要区分是本组或祖先组触及了内存上限，还是整个节点内存不足，还得看内核日志。</p>
+<p>容器用量还没到 1 GiB，也要查祖先组。几个容器加起来可能先用完 Pod 的额度，这时增长的是 Pod 组的 <code>memory.failcnt</code>。</p>
+<p>如果节点启用了 swap 记账，还要看 <code>memory.memsw.limit_in_bytes</code>。匿名页换出后会释放物理内存，但仍占用内存与 swap 的合计额度。</p>
+<table>
+	<thead>
+			<tr>
+					<th>v1 文件</th>
+					<th>含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>memory.usage_in_bytes</td>
+					<td>当前内存用量的近似值，结合 <code>memory.stat</code> 查看匿名内存和文件缓存</td>
+			</tr>
+			<tr>
+					<td>memory.limit_in_bytes</td>
+					<td>内存硬上限，单位为字节。例如写入 <code>1073741824</code> 表示 1 GiB，实际可用量还受祖先组约束</td>
+			</tr>
+			<tr>
+					<td>memory.soft_limit_in_bytes</td>
+					<td>软限制，单位为字节。内存紧张时，超过软限制的组会被优先考虑回收</td>
+			</tr>
+			<tr>
+					<td>memory.swappiness</td>
+					<td>调节回收时换出匿名页相对于回收文件页的倾向</td>
+			</tr>
+			<tr>
+					<td>memory.failcnt</td>
+					<td>内存记账触及该级上限的累计次数</td>
+			</tr>
+			<tr>
+					<td>memory.oom_control</td>
+					<td>其中的 <code>oom_kill</code> 记录 OOM 杀进程的次数</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="24-io-控制器">2.4 I/O 控制器<a class="anchor" href="#24-io-%e6%8e%a7%e5%88%b6%e5%99%a8">#</a></h3>
+<p>假设节点已启用块设备限速，转码线程直接向整盘设备 <code>259:0</code> 写入数据。要把这个组在该设备上的写带宽限制为 50 MiB/s，运行时向 <a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v1/blkio-controller.html"><code>blkio.throttle.write_bps_device</code></a> 写入一条规则。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>259:0 52428800</span></span></code></pre></div><p><code>52428800</code> 是 50 MiB 换算成的字节数。四个限速文件的写法相同，都是“主设备号:次设备号 数值”。</p>
+<table>
+	<thead>
+			<tr>
+					<th>v1 文件</th>
+					<th>每台设备的上限</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>blkio.throttle.read_bps_device</td>
+					<td>每秒读取的字节数</td>
+			</tr>
+			<tr>
+					<td>blkio.throttle.write_bps_device</td>
+					<td>每秒写入的字节数</td>
+			</tr>
+			<tr>
+					<td>blkio.throttle.read_iops_device</td>
+					<td>每秒读操作数</td>
+			</tr>
+			<tr>
+					<td>blkio.throttle.write_iops_device</td>
+					<td>每秒写操作数</td>
+			</tr>
+	</tbody>
+</table>
+<p>内核用 <code>bio</code> 描述一次块设备读写。转码线程使用直接 I/O 写盘时，块层根据 <code>bio</code> 关联的组和目标设备<a href="https://github.com/torvalds/linux/blob/v6.16/block/blk-throttle.c#L1751-L1836">检查带宽额度</a>。如果发出这笔写入就会超限，请求会先排队，等有额度再发往设备。</p>
+<p>改用缓冲写入后，写入页缓存的是转码线程，向块层提交 <code>bio</code> 的却可能是内核回写线程。如果只按提交线程所属的组记账，这笔流量就算不到转码容器头上了。</p>
+<blockquote class='book-hint '>
+<p><strong>缓冲 I/O（buffered I/O）</strong> 通过内核的页缓存读写文件。读数据时，命中缓存就能直接取到数据。写数据时，<code>write()</code> 通常在数据复制到页缓存后就能返回，内核可以稍后再把脏页写回磁盘。</p>
+<p><strong>直接 I/O（direct I/O）</strong> 绕过页缓存，在 Linux 上通常通过 <code>O_DIRECT</code> 请求。使用阻塞式 <code>write()</code> 时，线程通常要等设备完成这次写入才能返回。设备仍可能缓存数据，单靠 <code>O_DIRECT</code> 无法保证断电后数据不丢失。</p>
+</blockquote><h3 id="25-其他-v1-控制器">2.5 其他 v1 控制器<a class="anchor" href="#25-%e5%85%b6%e4%bb%96-v1-%e6%8e%a7%e5%88%b6%e5%99%a8">#</a></h3>
+<p>任务数量、设备访问、任务冻结和性能采集也能按组管理。查表前先确认节点挂载了相应的控制器。</p>
+<table>
+	<thead>
+			<tr>
+					<th>控制器</th>
+					<th>接口与含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>pids</td>
+					<td><code>pids.max</code> 限制本组及后代的任务总数，每个线程占一个名额，写入 <code>max</code> 取消本级限制。<code>pids.current</code> 显示当前任务数。<code>pids.events</code> 的 <code>max</code> 记录因超限而失败的创建次数。若<a href="https://github.com/torvalds/linux/blob/v6.16/kernel/cgroup/pids.c#L273-L284">本组或祖先组的名额不足</a>，<code>fork()</code> 或 <code>clone()</code> 返回 <code>EAGAIN</code>。</td>
+			</tr>
+			<tr>
+					<td>hugetlb</td>
+					<td><code>hugetlb.2MB.limit_in_bytes</code> 限制该组可使用的 2 MiB HugeTLB 页的总字节数。其他页大小有各自的文件。</td>
+			</tr>
+			<tr>
+					<td>devices</td>
+					<td>向 <code>devices.allow</code> 或 <code>devices.deny</code> 写访问规则。例如 <code>c 1:3 rw</code> 指定字符设备 1:3 的读写权限，权限位 <code>m</code> 表示创建设备节点。</td>
+			</tr>
+			<tr>
+					<td>freezer</td>
+					<td>向 <code>freezer.state</code> 写 <code>FROZEN</code> 或 <code>THAWED</code> 请求冻结或解冻，读到 <code>FREEZING</code> 表示冻结正在进行。</td>
+			</tr>
+			<tr>
+					<td>net_cls</td>
+					<td><code>net_cls.classid</code> 给组内流量设置类别标识，供 tc 等组件分类，如 <code>0x00100001</code> 对应 tc 类别 <code>10:1</code>。</td>
+			</tr>
+			<tr>
+					<td>net_prio</td>
+					<td><code>net_prio.ifpriomap</code> 以“网卡名 优先级”设置出站流量的优先级，如 <code>eth0 5</code>。</td>
+			</tr>
+			<tr>
+					<td>rdma</td>
+					<td><code>rdma.max</code> 按设备限制 RDMA 资源。假设设备名为 <code>mlx5_0</code>，写入 <code>mlx5_0 hca_handle=2 hca_object=128</code> 分别限制 HCA 句柄数和对象数。</td>
+			</tr>
+			<tr>
+					<td>misc</td>
+					<td><code>misc.max</code> 以“资源名 数量”限制内核注册的杂项资源。可从根组的 <code>misc.capacity</code> 查看资源名和容量。</td>
+			</tr>
+			<tr>
+					<td>perf_event</td>
+					<td>按组采集性能事件。采集程序向 <code>perf_event_open()</code> 传入 cgroup 目录的文件描述符，并设置 <code>PERF_FLAG_PID_CGROUP</code>。该控制器没有资源配额文件。</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="3-cgroup-v2-的设计与接口">3. cgroup v2 的设计与接口<a class="anchor" href="#3-cgroup-v2-%e7%9a%84%e8%ae%be%e8%ae%a1%e4%b8%8e%e6%8e%a5%e5%8f%a3">#</a></h2>
+<p>假设一所大学把视频课和音频课的转码作业放在同一批服务器上。一个节点正在处理两份视频课作业。容器 A 在后台批量转码学生提交的视频，容器 B 要赶在上课前处理好教师刚提交的视频。两份作业各写一个输出文件。</p>
+<ul>
+<li><strong>CPU 按提交者分。</strong> 教职工组和学生组持续争用同一个 CPU、配额都充足时，按 2∶1 分享 CPU 时间。</li>
+<li><strong>内存按课程分。</strong> 视频课的所有作业共用 8 GiB，音频课共用 4 GiB。</li>
+<li><strong>写带宽按时效分。</strong> 同一块输出盘上，后台作业合计限速 50 MiB/s，课堂即时作业合计限速 100 MiB/s。</li>
+</ul>
+<figure id="transcode-resource-budgets">
+  <img
+    src="/images/cgroup-top-down/transcode-resource-budgets.svg"
+    alt="同一计算节点内，容器 A 和 B 分别从上方和下方连接横排的 CPU、内存和磁盘。学生组和教职工组的 CPU 份额为 1∶2。A、B 共享视频课的 8 GiB 内存上限，音频课另有 4 GiB。后台组与课堂即时组的写带宽上限分别为 50 和 100 MiB/s，B 的磁盘连线是 A 的两倍粗。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>色块宽度表示各组在同一资源内的预算比例，磁盘连线粗细表示写带宽上限。</figcaption>
+</figure>
+<h3 id="31-多棵树难以协同记账">3.1 多棵树难以协同记账<a class="anchor" href="#31-%e5%a4%9a%e6%a3%b5%e6%a0%91%e9%9a%be%e4%bb%a5%e5%8d%8f%e5%90%8c%e8%ae%b0%e8%b4%a6">#</a></h3>
+<p>在 cgroup v1 中，多个控制器可以挂载在同一棵层级树上，共用一套分组，也可以分别挂载到不同的树上，独立分组。</p>
+<p>转码平台按提交者分配 CPU，按课程限制内存，按作业时效限制写带宽，因此选用了三棵树。假设 A 的转码进程在宿主机上的 PID 是 4101，读取 <code>/proc/4101/cgroup</code> 可以看到三条记录。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>5:cpu,cpuacct:/users/student
+</span></span><span style="display:flex;"><span>4:memory:/courses/video
+</span></span><span style="display:flex;"><span>3:blkio:/io-priority/low</span></span></code></pre></div><p>每行的格式是 <code>层级编号:控制器列表:组路径</code>。第一行里，<code>cpu</code> 和 <code>cpuacct</code> 共用编号为 <code>5</code> 的树，分别负责分配和统计 CPU 时间。<code>/users/student</code> 是 A 在这棵树上相对根目录的路径。</p>
+<figure id="v1-independent-trees">
+  <img
+    src="/images/cgroup-top-down/v1-independent-trees.svg"
+    alt="三棵树各有独立的根目录。PID 4101 同时属于层级 5（cpu、cpuacct）的 /users/student、层级 4（memory）的 /courses/video 和层级 3（blkio）的 /io-priority/low。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>同一进程在 cgroup v1 三棵树上的归属</figcaption>
+</figure>
+<p>A 直接写盘时，块层知道提交请求的线程属于 <code>/io-priority/low</code>，可以按 50 MiB/s 限速。换成第 2.4 节的缓冲写入，提交请求的是内核回写线程，它的身份已经不能说明这笔 I/O 来自哪个容器。</p>
+<p>再看脏页的内存归属，A 和 B 都在 <code>/courses/video</code> 里。A 要按后台作业限速，B 却能写到 100 MiB/s。<strong>一个内存组对应两个 I/O 组</strong>，只知道页属于哪门课，仍然选不出该用哪份额度。</p>
+<h4 id="311-v2-把回写-io-记到作业组">v2 的改进：统一层级树<a class="anchor" href="#311-v2-%e6%8a%8a%e5%9b%9e%e5%86%99-io-%e8%ae%b0%e5%88%b0%e4%bd%9c%e4%b8%9a%e7%bb%84">#</a></h4>
+<p>v2 让所有控制器共用一棵层级树。内存和 I/O 按同一套路径分组后，ext4 等支持 <a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v2.html#writeback">cgroup 回写</a> 的文件系统就能根据文件 inode 的归属，把后台写盘的 I/O 记到相应的组。</p>
+<p>转码平台先按课程、再按作业建组。父组 <code>/video</code> 用 <code>memory.max</code> 把整门课的内存用量限制在 8 GiB。A 和 B 各有一个子组，分别用 <code>io.max</code> 把输出盘的写带宽限制在 50 MiB/s 和 100 MiB/s。</p>
+<figure id="v2-unified-tree">
+  <img
+    src="/images/cgroup-top-down/cgroup-v1-v2-evolution.svg"
+    alt="v2 的统一树从根目录经 video 分出 A 和 B。PID 4101 属于 /video/A，该目录下同时有 cpu.max、memory.max 和 io.max 三个控制文件。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>cgroup v2 中 PID 4101 的唯一归属路径</figcaption>
+</figure>
+<p>在纯 v2 节点上，<code>/proc/4101/cgroup</code> 里只有一条记录 <code>0::/video/A</code>。A 持续写自己的输出文件，内核把文件的 inode 关联到 <code>/video/A</code>。即使由同一个回写线程替 A 和 B 写盘，两个文件的写入也各自计入对应的组，分别限速。</p>
+<p>如果 A 和 B 共写一个文件，内核仍难以逐笔区分两者的写入，因为同一个 inode 在同一时刻只能归属一个回写组。</p>
+<h3 id="32-同一进程的线程分属多组">3.2 同一进程的线程分属多组<a class="anchor" href="#32-%e5%90%8c%e4%b8%80%e8%bf%9b%e7%a8%8b%e7%9a%84%e7%ba%bf%e7%a8%8b%e5%88%86%e5%b1%9e%e5%a4%9a%e7%bb%84">#</a></h3>
+<p>v1 允许向 <code>tasks</code> 写入 TID，单独移动线程。假设 A 的解码线程和编码线程分属两个内存组。一块缓冲区的页面已经记在解码线程所在的组里，交给编码线程使用后，记账通常留在原组。只查编码线程所在的组，就漏掉了这块缓冲区。</p>
+<p>父组也可能有自己的线程。v1 允许分派作业的进程直接留在 <code>/video</code>，和子组 A、B 争用 CPU。分派进程多开几个忙碌的线程，A 和 B 分到的 CPU 时间就可能减少。</p>
+<h4 id="321-v2-默认按进程归组">v2 的改进：默认按进程归组<a class="anchor" href="#321-v2-%e9%bb%98%e8%ae%a4%e6%8c%89%e8%bf%9b%e7%a8%8b%e5%bd%92%e7%bb%84">#</a></h4>
+<p>v2 默认把同一进程的所有线程放进同一个资源域。普通非根组要向子组开放内存等域控制器，必须先移走直接归属于它的进程。</p>
+<p>运行时把转码进程的 PID 写入 <code>/video/A/cgroup.procs</code>，解码和编码线程就一起进入 A。即使写入的是其中一个线程的 TID，结果也一样。两个线程此后新分配的缓冲区都记在 A 组，之前已经记账的页面通常仍留在原组。</p>
+<p>分派进程单独放到 <code>/video/dispatcher</code>。这样，分派进程和两份转码作业分属三个兄弟组，按各自的权重分享 CPU。</p>
+<h3 id="33-内存触限与-oom-难以细控">3.3 内存触限与 OOM 难以细控<a class="anchor" href="#33-%e5%86%85%e5%ad%98%e8%a7%a6%e9%99%90%e4%b8%8e-oom-%e9%9a%be%e4%bb%a5%e7%bb%86%e6%8e%a7">#</a></h3>
+<p>后台作业 A 占用的内存越来越多。B 的视频马上要在课堂上播放，平台希望先让 A 慢下来，尽量保留 B 正在使用的页面。</p>
+<p>v1 的 <code>memory.soft_limit_in_bytes</code> 主要在系统内存紧张时影响回收顺序。即使 A 超过软限制，内核也未必马上让它承担回收成本。等整门课用满 8 GiB，触及 <code>memory.limit_in_bytes</code>，回收又腾不出足够的空间，就可能触发组内 OOM。</p>
+<p>如果 A 靠多个进程协作，内核可能只杀掉其中一个。剩下的进程仍占着内存，转码作业还是跑不完。</p>
+<h4 id="331-v2-分级控制回收按组处理-oom">v2 的改进：分级控制内存回收，按组处理 OOM<a class="anchor" href="#331-v2-%e5%88%86%e7%ba%a7%e6%8e%a7%e5%88%b6%e5%9b%9e%e6%94%b6%e6%8c%89%e7%bb%84%e5%a4%84%e7%90%86-oom">#</a></h4>
+<p>v2 把回收保护、降速阈值和硬上限分开设置，让内核在触及硬上限前就能对不同作业采取不同的回收策略。发生 OOM 时，内核还可以按组终止相互依赖的进程。</p>
+<p>转码平台仍用 <code>/video/memory.max</code> 把整门课的内存用量限制在 8 GiB，再给两份作业分别设置策略。</p>
+<ul>
+<li><strong>保护课堂作业 B。</strong> 用 <code>memory.low</code> 保护 B 正在使用的页面，内核会优先从保护范围外回收内存。需要硬保护时用 <code>memory.min</code>。两者的有效保护额度都受祖先组约束。</li>
+<li><strong>让后台作业 A 先降速。</strong> A 的用量超过 <code>memory.high</code> 后，申请内存的线程要参与回收，转码可能因此变慢。超过这个阈值本身不会触发 OOM。</li>
+<li><strong>让 A 的进程一起退出。</strong> 在 A 组设置 <code>memory.oom.group=1</code>。如果 <code>/video</code> 发生 OOM，且内核选中了 A 中的某个进程，就会<a href="https://github.com/torvalds/linux/blob/v6.16/mm/memcontrol.c#L1683-L1730">一并终止 A 及其后代组中可被杀死的进程</a>，保留 <code>oom_score_adj=-1000</code> 的进程。</li>
+</ul>
+<h3 id="34-接口分散子树难以委派">3.4 接口分散，子树难以委派<a class="anchor" href="#34-%e6%8e%a5%e5%8f%a3%e5%88%86%e6%95%a3%e5%ad%90%e6%a0%91%e9%9a%be%e4%bb%a5%e5%a7%94%e6%b4%be">#</a></h3>
+<p>假设平台把转码作业交给各门课自己的容器运行时管理。光是核对第 1 章的 CPU 配额和用量，运行时在 v1 上就要读三个文件。配额和周期分别在 <code>cpu.cfs_quota_us</code>、<code>cpu.cfs_period_us</code> 里，累计用量还得去 cpuacct 控制器读，单位是纳秒。</p>
+<p>更麻烦的是授权。内存树里有代表整门课的 <code>/courses/video</code>，CPU 树却按提交者分组，块 I/O 树按时效分组。交出 <code>/courses/video</code> 的管理权，课程运行时也只能管内存。管理员得逐棵树安排权限，v1 缺少统一的委派规则来限制运行时能改哪些配额、移动哪些进程。</p>
+<h4 id="341-v2-统一接口按子树授权">v2 的改进：统一控制接口，按子树委派<a class="anchor" href="#341-v2-%e7%bb%9f%e4%b8%80%e6%8e%a5%e5%8f%a3%e6%8c%89%e5%ad%90%e6%a0%91%e6%8e%88%e6%9d%83">#</a></h4>
+<p>v2 把同一组的资源配置和统计放在一个目录里。管理员可以<a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v2.html#delegation">委派一棵子树</a>，由运行时在子树内创建子组、分配资源和移动进程。整棵子树的资源上限仍由管理员设定。</p>
+<p>平台把 <code>/video</code> 委派给视频课的运行时，通过 <code>cgroup.subtree_control</code> 向子组开放 CPU 和内存控制器。运行时给 A 设置第 1 章的 CPU 配额，只需向 <code>/video/A/cpu.max</code> 写入 <code>200000 100000</code>。实际用了多少 CPU 时间，读同一目录下 <code>cpu.stat</code> 的 <code>usage_usec</code> 即可，单位是微秒。</p>
+<p><code>/video/memory.max</code> 仍由平台管理。即使运行时给 A、B 各设 6 GiB，两个作业合计仍受 8 GiB 的上限约束。</p>
+<p>移动进程时，非特权运行时需要能写目标组的 <code>cgroup.procs</code>，也要能写源组和目标组最近公共祖先的 <code>cgroup.procs</code>。A、B 的公共祖先是 <code>/video</code>，运行时可以在两组之间移动进程。要从 <code>/audio</code> 移入进程，还得有根组的写权限，单靠这次委派做不到。</p>
+<h3 id="35-总结">3.5 总结<a class="anchor" href="#35-%e6%80%bb%e7%bb%93">#</a></h3>
+<p>cgroup v2 通过收敛分组的自由度（统一层级树、默认按进程归组、向子组开放域控制器的非根组不直接容纳进程），消除资源仲裁中的二义性，从而实现跨子系统的资源协同与安全的层级委派。</p>
+<ul>
+<li><strong>统一目录树。</strong> <code>cgroup2</code> 文件系统把同一组的 CPU、内存和 I/O 接口放在一个目录下，查一次进程路径就能核对各项限制。</li>
+<li><strong>默认按进程归组。</strong> 普通资源域里的线程随进程一起移动，各控制器约束的是同一批任务。</li>
+<li><strong>回写 I/O 也能按组限速。</strong> 内存和 I/O 共用一棵树后，支持 cgroup 回写的文件系统可以按 inode 的归属记账，后台写盘也受相应组的限额约束。</li>
+<li><strong>按子树委派。</strong> 父组用 <code>cgroup.subtree_control</code> 选择向子组开放的控制器。运行时负责子树内的分配，管理员保留对总量的控制。</li>
+<li><strong>分级处理内存压力。</strong> 回收保护、超额降速和硬上限可以分别设置。事件计数也能区分降速、触及硬上限和 OOM，方便定位停顿原因。</li>
+</ul>
+<div class="cgroup-migration-table">
+<table>
+	<thead>
+			<tr>
+					<th>资源项</th>
+					<th>v1 接口</th>
+					<th>v2 接口</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>CPU 权重</td>
+					<td><code>cpu.shares</code></td>
+					<td><code>cpu.weight</code>（1～10000，默认 100）</td>
+			</tr>
+			<tr>
+					<td>CPU 配额</td>
+					<td><code>cpu.cfs_quota_us</code></td>
+					<td><code>cpu.max</code> 第 1 项（微秒）</td>
+			</tr>
+			<tr>
+					<td>配额周期</td>
+					<td><code>cpu.cfs_period_us</code></td>
+					<td><code>cpu.max</code> 第 2 项（微秒）</td>
+			</tr>
+			<tr>
+					<td>CPU 总用量</td>
+					<td><a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v1/cpuacct.html"><code>cpuacct.usage</code></a>（纳秒）</td>
+					<td><code>cpu.stat</code> 的 <code>usage_usec</code>（微秒）</td>
+			</tr>
+			<tr>
+					<td>用户态时间</td>
+					<td><code>cpuacct.stat</code> 的 <code>user</code></td>
+					<td><code>cpu.stat</code> 的 <code>user_usec</code></td>
+			</tr>
+			<tr>
+					<td>内核态时间</td>
+					<td><code>cpuacct.stat</code> 的 <code>system</code></td>
+					<td><code>cpu.stat</code> 的 <code>system_usec</code></td>
+			</tr>
+			<tr>
+					<td>限流时长</td>
+					<td><code>cpu.stat</code> 的 <code>throttled_time</code></td>
+					<td><code>cpu.stat</code> 的 <code>throttled_usec</code></td>
+			</tr>
+			<tr>
+					<td>可用 CPU</td>
+					<td><code>cpuset.effective_cpus</code></td>
+					<td><code>cpuset.cpus.effective</code></td>
+			</tr>
+			<tr>
+					<td>可用 NUMA 节点</td>
+					<td><code>cpuset.effective_mems</code></td>
+					<td><code>cpuset.mems.effective</code></td>
+			</tr>
+			<tr>
+					<td>内存回收策略</td>
+					<td><code>memory.soft_limit_in_bytes</code></td>
+					<td><code>memory.low</code> 保护，<code>memory.high</code> 降速</td>
+			</tr>
+			<tr>
+					<td>内存上限</td>
+					<td><code>memory.limit_in_bytes</code></td>
+					<td><code>memory.max</code></td>
+			</tr>
+			<tr>
+					<td>内存与 swap</td>
+					<td><code>memory.memsw.limit_in_bytes</code>（合计）</td>
+					<td><code>memory.max</code>、<code>memory.swap.max</code>（分设）</td>
+			</tr>
+			<tr>
+					<td>内存用量</td>
+					<td><code>memory.usage_in_bytes</code></td>
+					<td><code>memory.current</code></td>
+			</tr>
+			<tr>
+					<td>内存触限</td>
+					<td><code>memory.failcnt</code></td>
+					<td><code>memory.events</code> 的 <code>max</code></td>
+			</tr>
+			<tr>
+					<td>OOM 杀进程数</td>
+					<td><code>memory.oom_control</code> 的 <code>oom_kill</code></td>
+					<td><code>memory.events</code> 的 <code>oom_kill</code></td>
+			</tr>
+			<tr>
+					<td>禁用 OOM killer</td>
+					<td><code>memory.oom_control</code>（写入 <code>1</code>）</td>
+					<td>无对应开关</td>
+			</tr>
+			<tr>
+					<td>换出倾向</td>
+					<td><code>memory.swappiness</code></td>
+					<td>不再支持按组持久设置</td>
+			</tr>
+			<tr>
+					<td>大页上限</td>
+					<td><code>hugetlb.2MB.limit_in_bytes</code></td>
+					<td><code>hugetlb.2MB.max</code></td>
+			</tr>
+			<tr>
+					<td>读带宽</td>
+					<td><code>blkio.throttle.read_bps_device</code></td>
+					<td><code>io.max</code> 的 <code>rbps</code></td>
+			</tr>
+			<tr>
+					<td>写带宽</td>
+					<td><code>blkio.throttle.write_bps_device</code></td>
+					<td><code>io.max</code> 的 <code>wbps</code></td>
+			</tr>
+			<tr>
+					<td>读 IOPS</td>
+					<td><code>blkio.throttle.read_iops_device</code></td>
+					<td><code>io.max</code> 的 <code>riops</code></td>
+			</tr>
+			<tr>
+					<td>写 IOPS</td>
+					<td><code>blkio.throttle.write_iops_device</code></td>
+					<td><code>io.max</code> 的 <code>wiops</code></td>
+			</tr>
+			<tr>
+					<td>冻结控制</td>
+					<td><code>freezer.state</code></td>
+					<td><code>cgroup.freeze</code></td>
+			</tr>
+			<tr>
+					<td>冻结状态</td>
+					<td><code>freezer.state</code></td>
+					<td><code>cgroup.events</code> 的 <code>frozen</code></td>
+			</tr>
+			<tr>
+					<td>移动线程</td>
+					<td><code>tasks</code></td>
+					<td><code>cgroup.threads</code>（线程子树）</td>
+			</tr>
+			<tr>
+					<td>空组通知</td>
+					<td><code>notify_on_release</code>、<code>release_agent</code></td>
+					<td>监听 <code>cgroup.events</code> 的 <code>populated</code></td>
+			</tr>
+			<tr>
+					<td>设备访问</td>
+					<td><code>devices.allow</code>、<code>devices.deny</code></td>
+					<td>改用 cgroup device BPF</td>
+			</tr>
+			<tr>
+					<td>网络分类</td>
+					<td><code>net_cls.classid</code>、<code>net_prio.ifpriomap</code></td>
+					<td>无对应控制器，可用 cgroup BPF 或 tc</td>
+			</tr>
+	</tbody>
+</table>
+</div>
+<h2 id="4-参考资料">4. 参考资料<a class="anchor" href="#4-%e5%8f%82%e8%80%83%e8%b5%84%e6%96%99">#</a></h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/architecture/cgroups/">Kubernetes 文档：About cgroup v2</a></li>
+<li><a href="https://docs.kernel.org/6.16/admin-guide/cgroup-v2.html">Linux v6.16 文档：Control Group v2</a></li>
+<li><a href="https://github.com/torvalds/linux/blob/v6.16/Documentation/admin-guide/cgroup-v1/cgroups.rst">Linux v6.16 文档：Control Groups v1</a></li>
+<li><a href="https://systemd.io/CGROUP_DELEGATION/">systemd 文档：Control Group APIs and Delegation</a></li>
+</ul></div>
+</article>
+
+
+<section class="comment">
+  <div id="gitalk-container"></div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+  <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>
+  <script>
+      const gitalk = new Gitalk({
+          clientID: '7d8c8c91ae6aff3e46e7',
+          clientSecret: '0f0f2ea4fb6eb3067955823f06286e7d88509b9f',
+          repo: 'yeqown.github.io',
+          owner: 'yeqown',
+          admin: ['yeqown'],
+          id: "cgroup-top-down", 
+          distractionFreeMode: false 
+      });
+      (function () {
+          if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+              document.getElementById('gitalk-container').innerHTML = 'Gitalk comments not available by default when the website is previewed locally.';
+              return;
+          }
+          gitalk.render('gitalk-container');
+      })();
+  </script>
+</section>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+  <div>
+  
+    <a href="/2026/10/13/local-https-with-mkcert/" class="flex align-center">
+      <img src="/icons/backward.svg" class="book-icon" alt="Backward" />
+      <span>本地快速启用 HTTPS</span>
+    </a>
+  
+  </div>
+  <div>
+  
+    <a href="/2026/08/26/python-contextvars-design-and-implementation/" class="flex align-center">
+      <span>Python contextvars 的设计与实现：从 asyncio Task 到 CPython 3.14</span>
+      <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
+    </a>
+  
+  </div>
+</div>
+ 
+        
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem;">
+  <span id="busuanzi_container_site_pv" style="margin-right: 10px;">
+    访问量<span id="busuanzi_value_site_pv"></span>
+  </span>
+  <span id="busuanzi_container_site_uv" style="margin-right: 10px;">
+    访客数<span id="busuanzi_value_site_uv"></span>
+  </span>
+</div>
+        
+  
+ 
+        
+  <template id="code-copy-control">
+    <button type="button" class="code-copy" aria-label="复制代码" title="复制代码">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span role="status"></span>
+    </button>
+  </template>
+  
+    <script>(()=>{const t=document.getElementById("code-copy-control");function e(e){const t=e.cloneNode(!0);return t.querySelectorAll(".ln, .lnt, span[style*='user-select']").forEach(e=>{(e.matches(".ln, .lnt")||e.style.userSelect==="none")&&e.remove()}),t.textContent}async function n(e){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(e);return}function t(t){t.clipboardData.setData("text/plain",e),t.preventDefault()}document.addEventListener("copy",t);try{if(!document.execCommand("copy"))throw new Error("Copy unavailable")}finally{document.removeEventListener("copy",t)}}document.querySelectorAll(".markdown pre:has(code)").forEach(s=>{let o=s.closest(".highlight");if(o&&s!==Array.from(o.querySelectorAll("pre")).pop())return;o||(o=document.createElement("div"),s.replaceWith(o),o.append(s)),o.classList.add("code-copy-block");const i=t.content.firstElementChild.cloneNode(!0),a=i.querySelector("[role=status]");o.append(i),s.addEventListener("click",()=>s.focus()),s.addEventListener("copy",t=>{t.clipboardData.setData("text/plain",window.getSelection().toString()||e(s)),t.preventDefault()});let r;i.addEventListener("click",async()=>{try{await n(e(s)),a.textContent="已复制"}catch{a.textContent="复制失败"}clearTimeout(r),r=setTimeout(()=>{a.textContent=""},1800)})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-从工作负载的资源声明出发">1. 从工作负载的资源声明出发</a>
+      <ul>
+        <li><a href="#11-资源配置与职责边界">1.1 资源配置与职责边界</a></li>
+        <li><a href="#12-节点上的资源接口">1.2 节点上的资源接口</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-cgroup-在-linux-系统中的位置">2. cgroup 在 Linux 系统中的位置</a>
+      <ul>
+        <li><a href="#21-从-cgroupfs-到内核-controller">2.1 从 cgroupfs 到内核 controller</a></li>
+        <li><a href="#22-cpu-控制器">2.2 CPU 控制器</a></li>
+        <li><a href="#23-memory-控制器">2.3 Memory 控制器</a></li>
+        <li><a href="#24-io-控制器">2.4 I/O 控制器</a></li>
+        <li><a href="#25-其他-v1-控制器">2.5 其他 v1 控制器</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-cgroup-v2-的设计与接口">3. cgroup v2 的设计与接口</a>
+      <ul>
+        <li><a href="#31-多棵树难以协同记账">3.1 多棵树难以协同记账</a></li>
+        <li><a href="#32-同一进程的线程分属多组">3.2 同一进程的线程分属多组</a></li>
+        <li><a href="#33-内存触限与-oom-难以细控">3.3 内存触限与 OOM 难以细控</a></li>
+        <li><a href="#34-接口分散子树难以委派">3.4 接口分散，子树难以委派</a></li>
+        <li><a href="#35-总结">3.5 总结</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-参考资料">4. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
