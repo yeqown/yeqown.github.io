@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="在 gowatch 基础上修改 Go 热重载工具，让文件发生变化时可以重新执行自定义命令。文中给出 gw 的初始化和运行截图，并附上项目源码。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://yeqown.xyz/2018/04/17/golang%E7%83%AD%E9%87%8D%E8%BD%BD%E5%B7%A5%E5%85%B7/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="golang热重载工具">
+	<meta property="og:description" content="在 gowatch 基础上修改 Go 热重载工具，让文件发生变化时可以重新执行自定义命令。文中给出 gw 的初始化和运行截图，并附上项目源码。">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2018-04-17T14:05:09+00:00">
+		<meta property="article:modified_time" content="2018-04-17T14:05:09+00:00">
+		<meta property="article:tag" content="热重载">
+		<meta property="article:tag" content="文件监控">
+		<meta property="article:tag" content="命令行">
+		<meta property="article:tag" content="Golang">
+
+
+	<meta itemprop="name" content="golang热重载工具">
+	<meta itemprop="description" content="在 gowatch 基础上修改 Go 热重载工具，让文件发生变化时可以重新执行自定义命令。文中给出 gw 的初始化和运行截图，并附上项目源码。">
+	<meta itemprop="datePublished" content="2018-04-17T14:05:09+00:00">
+	<meta itemprop="dateModified" content="2018-04-17T14:05:09+00:00">
+	<meta itemprop="wordCount" content="6">
+	<meta itemprop="keywords" content="热重载,文件监控,命令行,Golang">
+
+<title>golang热重载工具 · Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://yeqown.xyz/2018/04/17/golang%E7%83%AD%E9%87%8D%E8%BD%BD%E5%B7%A5%E5%85%B7/">
+<link rel="stylesheet" href="/book.min.55f02af2b88c3650c3c2020771d0790e4099a4e96edf8e87ff7dd0098f84dc6b.css" integrity="sha256-VfAq8riMNlDDwgIHcdB5DkCZpOlu346H/33QCY&#43;E3Gs=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.7356f9f88a250c13f71457e5be53e94e578ecf6356b244c8ffb55bb1942d77ef.js" integrity="sha256-c1b5&#43;IolDBP3FFflvlPpTleOz2NWskTI/7VbsZQtd&#43;8=" crossorigin="anonymous"></script>
+
+
+
+  
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
+</head>
+<body dir="ltr" class="book-kind-page book-type-posts">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a class="journal-brand" href="/">
+        
+          <img src="/favicon.png" alt="" width="40" height="40">
+        
+        <span>Yeqown</span>
+      </a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>golang热重载工具</h3>
+
+  <label for="toc-control">
+    
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#运行截图">运行截图</a></li>
+        <li><a href="#项目地址">项目地址</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+<article class="markdown book-post">
+  <header class="journal-header">
+    <div class="journal-meta">
+      <div><a href="/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/">工程实践</a></div>
+      <time datetime="2018-04-17">2018 年 4 月 17 日</time>
+      
+    </div>
+    
+    <h1>
+      
+        
+          
+          
+          <span style="font-size:min(3rem,10.0635593220339cqi)">golang热重载工具</span>
+          
+        
+      
+        
+      
+    </h1>
+    
+    <div class="journal-tags"><a href="/tags/%E7%83%AD%E9%87%8D%E8%BD%BD/">热重载</a> · <a href="/tags/%E6%96%87%E4%BB%B6%E7%9B%91%E6%8E%A7/">文件监控</a> · <a href="/tags/%E5%91%BD%E4%BB%A4%E8%A1%8C/">命令行</a> · <a href="/tags/Golang/">Golang</a></div>
+    
+  </header>
+  <div class="book-post-content markdown-inner"><h3 id="运行截图">运行截图<a class="anchor" href="#%e8%bf%90%e8%a1%8c%e6%88%aa%e5%9b%be">#</a></h3>
+<figure>
+  <img
+    src="/images/golang-hot-reload-tool/init.png"
+    alt="初始化"
+    style="display: block; width: 100%; height: auto;"
+  />
+</figure>
+<figure>
+  <img
+    src="/images/golang-hot-reload-tool/run.png"
+    alt="运行截图"
+    style="display: block; width: 100%; height: auto;"
+  />
+</figure>
+<h3 id="项目地址">项目地址<a class="anchor" href="#%e9%a1%b9%e7%9b%ae%e5%9c%b0%e5%9d%80">#</a></h3>
+<p><a href="https://github.com/yeqown/gw">https://github.com/yeqown/gw</a></p>
+<!-- more -->
+<p>本项目由<a href="https://github.com/silenceper/gowatch">https://github.com/silenceper/gowatch</a>改造而来。不同之处在于:</p>
+<p>本<code>gw</code>任意指定重新执行的命令。
+而原来的<code>gw</code>默认是重新编译打包go程序。</p>
+</div>
+</article>
+
+
+<section class="comment">
+  <div id="gitalk-container"></div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+  <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>
+  <script>
+      const gitalk = new Gitalk({
+          clientID: '7d8c8c91ae6aff3e46e7',
+          clientSecret: '0f0f2ea4fb6eb3067955823f06286e7d88509b9f',
+          repo: 'yeqown.github.io',
+          owner: 'yeqown',
+          admin: ['yeqown'],
+          id: "golang-hot-reload-tool", 
+          distractionFreeMode: false 
+      });
+      (function () {
+          if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+              document.getElementById('gitalk-container').innerHTML = 'Gitalk comments not available by default when the website is previewed locally.';
+              return;
+          }
+          gitalk.render('gitalk-container');
+      })();
+  </script>
+</section>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+  <div>
+  
+    <a href="/2018/04/17/%E5%88%86%E5%B8%83%E5%BC%8F%E6%9E%B6%E6%9E%84%E5%85%A5%E9%97%A8/" class="flex align-center">
+      <img src="/icons/backward.svg" class="book-icon" alt="Backward" />
+      <span>分布式架构入门</span>
+    </a>
+  
+  </div>
+  <div>
+  
+    <a href="/2018/04/08/Golang%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" class="flex align-center">
+      <span>Golang学习笔记</span>
+      <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
+    </a>
+  
+  </div>
+</div>
+ 
+        
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem; gap: 10px;">
+  <span id="vercount_container_site_pv" style="display: none;">
+    访问量 <span id="vercount_value_site_pv"></span>
+  </span>
+  <span id="vercount_container_site_uv" style="display: none;">
+    访客数 <span id="vercount_value_site_uv"></span>
+  </span>
+</div>
+<script defer src="https://events.vercount.one/js"></script>
+
+        
+  
+ 
+        
+  <template id="code-copy-control">
+    <button type="button" class="code-copy" aria-label="复制代码" title="复制代码">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span role="status"></span>
+    </button>
+  </template>
+  
+    <script>(()=>{const t=document.getElementById("code-copy-control");function e(e){const t=e.cloneNode(!0);return t.querySelectorAll(".ln, .lnt, span[style*='user-select']").forEach(e=>{(e.matches(".ln, .lnt")||e.style.userSelect==="none")&&e.remove()}),t.textContent}async function n(e){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(e);return}function t(t){t.clipboardData.setData("text/plain",e),t.preventDefault()}document.addEventListener("copy",t);try{if(!document.execCommand("copy"))throw new Error("Copy unavailable")}finally{document.removeEventListener("copy",t)}}document.querySelectorAll(".markdown pre:has(code)").forEach(s=>{let o=s.closest(".highlight");if(o&&s!==Array.from(o.querySelectorAll("pre")).pop())return;o||(o=document.createElement("div"),s.replaceWith(o),o.append(s)),o.classList.add("code-copy-block");const i=t.content.firstElementChild.cloneNode(!0),a=i.querySelector("[role=status]");o.append(i),s.addEventListener("click",()=>s.focus()),s.addEventListener("copy",t=>{t.clipboardData.setData("text/plain",window.getSelection().toString()||e(s)),t.preventDefault()});let r;i.addEventListener("click",async()=>{try{await n(e(s)),a.textContent="已复制"}catch{a.textContent="复制失败"}clearTimeout(r),r=setTimeout(()=>{a.textContent=""},1800)})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#运行截图">运行截图</a></li>
+        <li><a href="#项目地址">项目地址</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="cgroup-kernel-architecture-title cgroup-kernel-architecture-desc" stroke-linecap="round" stroke-linejoin="round">
+<title id="cgroup-kernel-architecture-title">cgroup v1 的 CPU 配额与记账流程</title>
+<desc id="cgroup-kernel-architecture-desc">运行时经 cgroupfs 写入 PID 和配额，进程中的两个线程共用一个调度组的 CPU 时间，调度器按组限流并通过 cpu.stat 提供统计。</desc>
+<rect id="canvas" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="0" y="0" width="1440" height="810" rx="0"/>
+<path id="pid-write" stroke="#244AA4" fill="none" stroke-width="4" d="M280,260 L414,260 M396,268 L414,260 L396,252"/>
+<path id="quota-write" stroke="#244AA4" fill="none" stroke-width="4" d="M280,452 L414,452 M396,460 L414,452 L396,444"/>
+<path id="stats-read" stroke="#087782" fill="none" stroke-width="4" d="M418,632 L284,632 M302,624 L284,632 L302,640"/>
+<path id="attach" stroke="#244AA4" fill="none" stroke-width="4" d="M788,260 L918,260 M900,268 L918,260 L900,252"/>
+<path id="set" stroke="#244AA4" fill="none" stroke-width="4" d="M788,452 L918,452 M900,460 L918,452 L900,444"/>
+<path id="report" stroke="#087782" fill="none" stroke-width="4" d="M922,632 L792,632 M810,624 L792,632 L810,640"/>
+<path id="thread-a-uses" stroke="#1F2937" fill="none" stroke-width="4" d="M1036,320 L1036,400 M1028,382 L1036,400 L1044,382"/>
+<path id="thread-b-uses" stroke="#1F2937" fill="none" stroke-width="4" d="M1240,320 L1240,400 M1232,382 L1240,400 L1248,382"/>
+<rect id="pid-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="286" y="208" width="124" height="40" rx="0"/>
+<text id="pid-action" x="348" y="237.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#244AA4">写 PID</text>
+<rect id="quota-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="286" y="400" width="124" height="40" rx="0"/>
+<text id="quota-action" x="348" y="429.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#244AA4">写配额</text>
+<rect id="stat-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="286" y="580" width="124" height="40" rx="0"/>
+<text id="stat-action" x="348" y="609.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#087782">读统计</text>
+<rect id="procs-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="800" y="208" width="112" height="40" rx="0"/>
+<text id="procs-action" x="856" y="237.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#244AA4">归组</text>
+<rect id="limit-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="800" y="400" width="112" height="40" rx="0"/>
+<text id="limit-action" x="856" y="429.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#244AA4">设置</text>
+<rect id="counters-mask" stroke="transparent" fill="#FFFFFF" stroke-width="1" x="800" y="580" width="112" height="40" rx="0"/>
+<text id="counters-action" x="856" y="609.18" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="27" fill="#087782">返回</text>
+<text id="membership" x="1138" y="369.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#1F2937">共享配额</text>
+<text id="user-space" x="184" y="99.56" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" fill="#1F2937">用户空间</text>
+<text id="fs-api" x="604" y="100.24" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="36" fill="#244AA4">cgroupfs API</text>
+<text id="kernel" x="1136" y="99.56" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="34" fill="#1F2937">Linux 内核</text>
+<rect id="runtime-boundary" stroke="#1F2937" fill="#F8FAFC" stroke-width="3" x="88" y="144" width="192" height="576" rx="24"/>
+<path id="container-body" stroke="#1F2937" fill="#EBF1FF" stroke-width="2.9" d="M131.8,351 L192.7,324.9 L236.2,348.1 L236.2,400.3 L175.3,426.4 L131.8,403.2 L131.8,351"/>
+<path id="container-top-seam" stroke="#1F2937" fill="none" stroke-width="2.9" d="M131.8,351 L175.3,377.1 L236.2,348.1"/>
+<path id="container-center-seam" stroke="#1F2937" fill="none" stroke-width="2.9" d="M175.3,377.1 L175.3,426.4"/>
+<path id="container-rib-one" stroke="#4E7CF6" fill="none" stroke-width="2.9" d="M195.6,368.4 L195.6,417.7"/>
+<path id="container-rib-two" stroke="#4E7CF6" fill="none" stroke-width="2.9" d="M215.9,359.7 L215.9,409"/>
+<text id="runtime-name" x="184" y="490.2" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="30" fill="#1F2937">容器运行时</text>
+<text id="runtime-bin" x="184" y="540.2" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="30" fill="#43556E">runc</text>
+<rect id="cpu-directory" stroke="#4E7CF6" fill="#EBF1FF" stroke-width="3" x="420" y="144" width="368" height="576" rx="24"/>
+<text id="path" x="604" y="194.2" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="30" fill="#244AA4">/transcode</text>
+<rect id="proc-bounds" stroke="#4E7CF6" fill="#FFFFFF" stroke-width="2.5" x="444" y="212" width="320" height="120" rx="14"/>
+<text id="proc-name" x="604" y="260.88" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" fill="#1F2937">cgroup.procs</text>
+<text id="proc-val" x="604" y="305.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#244AA4">4101</text>
+<rect id="quota-bounds" stroke="#4E7CF6" fill="#FFFFFF" stroke-width="2.5" x="444" y="392" width="320" height="120" rx="14"/>
+<text id="quota-name" x="604" y="440.88" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" fill="#1F2937">cpu.cfs_quota_us</text>
+<text id="quota-val" x="604" y="485.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#244AA4">200000 µs</text>
+<rect id="stat-bounds" stroke="#4E7CF6" fill="#FFFFFF" stroke-width="2.5" x="444" y="572" width="320" height="120" rx="14"/>
+<text id="stat-name" x="604" y="620.88" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" fill="#1F2937">cpu.stat</text>
+<text id="stat-val" x="604" y="665.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#244AA4">nr_throttled</text>
+<rect id="process-bounds" stroke="#1F2937" fill="#F8FAFC" stroke-width="3" x="924" y="144" width="428" height="176" rx="22"/>
+<text id="pid-4101" x="1138" y="198.54" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="31" fill="#1F2937">进程  ·  PID 4101</text>
+<rect id="thread-1-box" stroke="#1F2937" fill="#FFFFFF" stroke-width="2.5" x="948" y="224" width="176" height="72" rx="12"/>
+<text id="tid-4101" x="1036" y="269.86" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="29" fill="#1F2937">TID 4101</text>
+<rect id="thread-2-box" stroke="#1F2937" fill="#FFFFFF" stroke-width="2.5" x="1152" y="224" width="176" height="72" rx="12"/>
+<text id="tid-4102" x="1240" y="269.86" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="29" fill="#1F2937">TID 4102</text>
+<rect id="cpu-controller" stroke="#087782" fill="#E8F8F9" stroke-width="3" x="924" y="404" width="428" height="316" rx="22"/>
+<ellipse id="scheduler-gear" stroke="#087782" fill="#FFFFFF" stroke-width="3.84" cx="990" cy="453.44" rx="19.84" ry="19.84"/>
+<ellipse id="scheduler-hub" stroke="#1F2937" fill="#087782" stroke-width="2.56" cx="990" cy="453.44" rx="5.76" ry="5.76"/>
+<path id="scheduler-spoke-horizontal" stroke="#1F2937" fill="none" stroke-width="2.56" d="M964.4,453.44 L1015.6,453.44"/>
+<path id="scheduler-spoke-vertical" stroke="#1F2937" fill="none" stroke-width="2.56" d="M990,427.84 L990,479.04"/>
+<path id="scheduler-spoke-diagonal-one" stroke="#1F2937" fill="none" stroke-width="2.56" d="M972.08,435.52 L1007.92,471.36"/>
+<path id="scheduler-spoke-diagonal-two" stroke="#1F2937" fill="none" stroke-width="2.56" d="M1007.92,435.52 L972.08,471.36"/>
+<text id="controller-name" x="1172" y="466.88" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" fill="#1F2937">CPU 控制器</text>
+<rect id="group" stroke="#087782" fill="#FFFFFF" stroke-width="2.5" x="948" y="504" width="380" height="192" rx="14"/>
+<text id="group-name" x="1138" y="550.88" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="32" fill="#087782">task_group</text>
+<text id="budget" x="1138" y="609.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#1F2937">每 100 ms 共用 200 ms</text>
+<text id="enforce" x="1138" y="661.52" text-anchor="middle" font-family="Helvetica, Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="28" fill="#1F2937">配额耗尽时限流并计数</text>
+</svg>

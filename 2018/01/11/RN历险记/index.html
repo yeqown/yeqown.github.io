@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="在 macOS 上搭建 React Native 的 iOS 开发环境时，示例应用先后遇到构建失败和找不到 CFBundleIdentifier 两个错误。记录 Xcode 的报错线索和对应的处理步骤。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://yeqown.xyz/2018/01/11/RN%E5%8E%86%E9%99%A9%E8%AE%B0/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="RN历险记">
+	<meta property="og:description" content="在 macOS 上搭建 React Native 的 iOS 开发环境时，示例应用先后遇到构建失败和找不到 CFBundleIdentifier 两个错误。记录 Xcode 的报错线索和对应的处理步骤。">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2018-01-11T18:11:23+00:00">
+		<meta property="article:modified_time" content="2018-01-11T18:11:23+00:00">
+		<meta property="article:tag" content="React Native">
+		<meta property="article:tag" content="IOS">
+		<meta property="article:tag" content="Xcode">
+
+
+	<meta itemprop="name" content="RN历险记">
+	<meta itemprop="description" content="在 macOS 上搭建 React Native 的 iOS 开发环境时，示例应用先后遇到构建失败和找不到 CFBundleIdentifier 两个错误。记录 Xcode 的报错线索和对应的处理步骤。">
+	<meta itemprop="datePublished" content="2018-01-11T18:11:23+00:00">
+	<meta itemprop="dateModified" content="2018-01-11T18:11:23+00:00">
+	<meta itemprop="wordCount" content="94">
+	<meta itemprop="keywords" content="React Native,IOS,Xcode">
+
+<title>RN历险记 · Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://yeqown.xyz/2018/01/11/RN%E5%8E%86%E9%99%A9%E8%AE%B0/">
+<link rel="stylesheet" href="/book.min.55f02af2b88c3650c3c2020771d0790e4099a4e96edf8e87ff7dd0098f84dc6b.css" integrity="sha256-VfAq8riMNlDDwgIHcdB5DkCZpOlu346H/33QCY&#43;E3Gs=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.7356f9f88a250c13f71457e5be53e94e578ecf6356b244c8ffb55bb1942d77ef.js" integrity="sha256-c1b5&#43;IolDBP3FFflvlPpTleOz2NWskTI/7VbsZQtd&#43;8=" crossorigin="anonymous"></script>
+
+
+
+  
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
+</head>
+<body dir="ltr" class="book-kind-page book-type-posts">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a class="journal-brand" href="/">
+        
+          <img src="/favicon.png" alt="" width="40" height="40">
+        
+        <span>Yeqown</span>
+      </a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>RN历险记</h3>
+
+  <label for="toc-control">
+    
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#程序猿长征第一步">程序猿长征第一步</a></li>
+        <li><a href="#错误一build-fail">错误一：Build Fail</a></li>
+        <li><a href="#错误二cfbundleidentifier-not-found">错误二：CFBundleIdentifier not Found</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+<article class="markdown book-post">
+  <header class="journal-header">
+    <div class="journal-meta">
+      <div><a href="/categories/%E7%AC%94%E8%AE%B0/">笔记</a></div>
+      <time datetime="2018-01-11">2018 年 1 月 11 日</time>
+      
+    </div>
+    
+    <h1>
+      
+        
+          
+          
+          <span style="font-size:min(3rem,21.205357142857142cqi)">RN历险记</span>
+          
+        
+      
+        
+      
+    </h1>
+    
+    <div class="journal-tags"><a href="/tags/React-Native/">React Native</a> · <a href="/tags/iOS/">IOS</a> · <a href="/tags/Xcode/">Xcode</a></div>
+    
+  </header>
+  <div class="book-post-content markdown-inner"><p>讲述配置ReactNative的心酸历程</p>
+<!-- more -->
+<h3 id="程序猿长征第一步">程序猿长征第一步<a class="anchor" href="#%e7%a8%8b%e5%ba%8f%e7%8c%bf%e9%95%bf%e5%be%81%e7%ac%ac%e4%b8%80%e6%ad%a5">#</a></h3>
+<p>根据官方文档来安装RN, 以及巨大无比的<code>Xcode Ver9.0.0</code></p>
+<h3 id="错误一build-fail">错误一：Build Fail<a class="anchor" href="#%e9%94%99%e8%af%af%e4%b8%80build-fail">#</a></h3>
+<p>可能描述不太一致, 但是原因都差不多, 文件缺失。
+菜鸟想必看到这些个报错, 两眼一懵逼, 啥子情况, 怎么和官方的描述不一致, 一个及其简单的RN-Demo, 我就是想跑一下的喂！</p>
+<p>我遇到的情况, 分为两种：</p>
+<blockquote class='book-hint '>
+<p>其一是安装很慢, 之后失败
+其二是安装很快, 然后失败</p>
+</blockquote><p>经过反复的“瞎子”调整, 在多次更换react, react-native版本, 求助Google大叔无果之后。我开始了阅读输出日志的漫漫长路, 终于发现了build失败的元凶, <code>boost/xxx.hpp not found</code>为啥找不到呢, 去文件夹一看, 才发现这些文件真的不存在&hellip;&hellip;</p>
+<p>好了知道错误, 就再Google下咯（其实我还去改过这些<code>#includ&lt;boost/config/user.hpp&gt;</code> 0&lt;~&gt;0）这里就直接给出我找的结果吧: <a href="http://cdn2.jianshu.io/p/2ef019a7e82a">http://cdn2.jianshu.io/p/2ef019a7e82a</a></p>
+<p><strong>总的说来, 就是自动下载的的第三方库是残缺的</strong></p>
+<h3 id="错误二cfbundleidentifier-not-found">错误二：CFBundleIdentifier not Found<a class="anchor" href="#%e9%94%99%e8%af%af%e4%ba%8ccfbundleidentifier-not-found">#</a></h3>
+<p>第二错误也是困扰了比较多人, 我遇到的只是导致这个情况的其中之一</p>
+<p>通过查看输出日志, 并没有发现什么有用的信息, 提示的是<code>Command Fail , balabala…</code>
+手动搜索了一下<code>PlistBuddy</code>, 了解了下用法,  然后我手动执行了下命令, 居然可以！！！！什么情况, 那为什么提示错误信息？果断进入到文件夹中查看,果然文件是存在的那么为啥一个可以, 一个不可以呢？到这里, 大致猜到原因了, <code>没有找到文件</code></p>
+<p>再次以此为点求助Google大叔:
+<a href="http://blog.csdn.net/ohyeahhhh/article/details/54691512">http://blog.csdn.net/ohyeahhhh/article/details/54691512</a></p>
+<p>这个坑就是, Xcode编译保存的路径和react-native-cli寻找的路径不一致, 通过修改路径就OK啦, 还有其他原因导致的这个fail 请参阅链接, 先搞清楚<code>react-native run-ios</code>做了啥事.</p>
+<p>中间更多细节”虐“去~~~~, 感谢预先踩坑的前辈, 最终项目成功运行啦！</p>
+<p>心得：</p>
+<pre tabindex="0"><code>~不要怕麻烦, 先看错误日志, 定位错误, 那样检索的时候更有方向, 范围更小
+~对于报错不清楚的command fail, 尽量自己去执行, 明确错误（结合查看文件判断）
+~好好用Google
+~笑着活下去</code></pre><table>
+	<thead>
+			<tr>
+					<th>配置</th>
+					<th>参数</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>OS</td>
+					<td>MacPro 10.13.1</td>
+			</tr>
+			<tr>
+					<td>Node</td>
+					<td>v8.3.0</td>
+			</tr>
+			<tr>
+					<td>Npm</td>
+					<td>v5.6.0</td>
+			</tr>
+			<tr>
+					<td>React-native</td>
+					<td>0.46.4</td>
+			</tr>
+			<tr>
+					<td>React-native-cli</td>
+					<td>0.2.1</td>
+			</tr>
+	</tbody>
+</table>
+</div>
+</article>
+
+
+<section class="comment">
+  <div id="gitalk-container"></div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+  <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>
+  <script>
+      const gitalk = new Gitalk({
+          clientID: '7d8c8c91ae6aff3e46e7',
+          clientSecret: '0f0f2ea4fb6eb3067955823f06286e7d88509b9f',
+          repo: 'yeqown.github.io',
+          owner: 'yeqown',
+          admin: ['yeqown'],
+          id: "rn-exploration", 
+          distractionFreeMode: false 
+      });
+      (function () {
+          if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+              document.getElementById('gitalk-container').innerHTML = 'Gitalk comments not available by default when the website is previewed locally.';
+              return;
+          }
+          gitalk.render('gitalk-container');
+      })();
+  </script>
+</section>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+  <div>
+  
+    <a href="/2018/01/11/%E6%95%B0%E6%8D%AE%E5%BA%93%E7%B4%A2%E5%BC%95%E5%9F%BA%E7%A1%80/" class="flex align-center">
+      <img src="/icons/backward.svg" class="book-icon" alt="Backward" />
+      <span>数据库索引基础</span>
+    </a>
+  
+  </div>
+  <div>
+  
+  </div>
+</div>
+ 
+        
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem; gap: 10px;">
+  <span id="vercount_container_site_pv" style="display: none;">
+    访问量 <span id="vercount_value_site_pv"></span>
+  </span>
+  <span id="vercount_container_site_uv" style="display: none;">
+    访客数 <span id="vercount_value_site_uv"></span>
+  </span>
+</div>
+<script defer src="https://events.vercount.one/js"></script>
+
+        
+  
+ 
+        
+  <template id="code-copy-control">
+    <button type="button" class="code-copy" aria-label="复制代码" title="复制代码">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span role="status"></span>
+    </button>
+  </template>
+  
+    <script>(()=>{const t=document.getElementById("code-copy-control");function e(e){const t=e.cloneNode(!0);return t.querySelectorAll(".ln, .lnt, span[style*='user-select']").forEach(e=>{(e.matches(".ln, .lnt")||e.style.userSelect==="none")&&e.remove()}),t.textContent}async function n(e){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(e);return}function t(t){t.clipboardData.setData("text/plain",e),t.preventDefault()}document.addEventListener("copy",t);try{if(!document.execCommand("copy"))throw new Error("Copy unavailable")}finally{document.removeEventListener("copy",t)}}document.querySelectorAll(".markdown pre:has(code)").forEach(s=>{let o=s.closest(".highlight");if(o&&s!==Array.from(o.querySelectorAll("pre")).pop())return;o||(o=document.createElement("div"),s.replaceWith(o),o.append(s)),o.classList.add("code-copy-block");const i=t.content.firstElementChild.cloneNode(!0),a=i.querySelector("[role=status]");o.append(i),s.addEventListener("click",()=>s.focus()),s.addEventListener("copy",t=>{t.clipboardData.setData("text/plain",window.getSelection().toString()||e(s)),t.preventDefault()});let r;i.addEventListener("click",async()=>{try{await n(e(s)),a.textContent="已复制"}catch{a.textContent="复制失败"}clearTimeout(r),r=setTimeout(()=>{a.textContent=""},1800)})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li>
+      <ul>
+        <li><a href="#程序猿长征第一步">程序猿长征第一步</a></li>
+        <li><a href="#错误一build-fail">错误一：Build Fail</a></li>
+        <li><a href="#错误二cfbundleidentifier-not-found">错误二：CFBundleIdentifier not Found</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
