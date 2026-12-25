@@ -1,0 +1,1239 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {
+    "viewBackgroundColor": "#FFFFFF",
+    "gridSize": null,
+    "exportBackground": true,
+    "exportPadding": 0,
+    "exportWithDarkMode": false
+  },
+  "files": {},
+  "elements": [
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 810,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-canvas",
+      "version": 1,
+      "seed": 893477460,
+      "versionNonce": 637415804,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": true,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": []
+    },
+    {
+      "id": "kafka-smt-record",
+      "type": "rectangle",
+      "x": 434,
+      "y": 61,
+      "width": 572,
+      "height": 107,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#F8FAFC",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 199922141,
+      "version": 1,
+      "versionNonce": 1795919731,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-input"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 20
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-stream-1",
+      "type": "line",
+      "x": 477.48,
+      "y": 115,
+      "width": 95.04,
+      "height": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1106757317,
+      "version": 1,
+      "versionNonce": 471832928,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-stream",
+        "kafka-smt-input"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          95.04,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "customData": {
+        "libraryItem": "icon-event-stream",
+        "sourceElement": "flat-event-stream-rail",
+        "libraryElement": "icon-event-stream-rail"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-stream-2",
+      "type": "line",
+      "x": 565.608,
+      "y": 108.088,
+      "width": 6.912,
+      "height": 13.824,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "kafka-smt-stream",
+        "kafka-smt-input"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1493079935,
+      "version": 1,
+      "versionNonce": 509159225,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "icon-event-stream",
+        "libraryElement": "icon-event-stream-next"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          6.912,
+          6.912
+        ],
+        [
+          0,
+          13.824
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "kafka-smt-stream-3",
+      "type": "ellipse",
+      "x": 482.664,
+      "y": 105.928,
+      "width": 18.144,
+      "height": 18.144,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 804890601,
+      "version": 1,
+      "versionNonce": 530271502,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-stream",
+        "kafka-smt-input"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "icon-event-stream",
+        "sourceElement": "flat-event-stream-source",
+        "libraryElement": "icon-event-stream-event0"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-stream-4",
+      "type": "ellipse",
+      "x": 511.608,
+      "y": 105.928,
+      "width": 18.144,
+      "height": 18.144,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#C2D5FF",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 832385610,
+      "version": 1,
+      "versionNonce": 450124683,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-stream",
+        "kafka-smt-input"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "icon-event-stream",
+        "sourceElement": "flat-event-stream-source",
+        "libraryElement": "icon-event-stream-event1"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-stream-5",
+      "type": "ellipse",
+      "x": 540.552,
+      "y": 105.928,
+      "width": 18.144,
+      "height": 18.144,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1184498396,
+      "version": 1,
+      "versionNonce": 454439356,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-stream",
+        "kafka-smt-input"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "icon-event-stream",
+        "sourceElement": "flat-event-stream-source",
+        "libraryElement": "icon-event-stream-event2"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 648.375,
+      "y": 93.725,
+      "width": 263.25,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-topic",
+      "version": 1,
+      "seed": 2085815060,
+      "versionNonce": 1865606821,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-input"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "cdc.shop.orders",
+      "originalText": "cdc.shop.orders",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "kafka-smt-path-0-first",
+      "type": "arrow",
+      "x": 635,
+      "y": 180,
+      "width": 237,
+      "height": 136,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 262133606,
+      "version": 1,
+      "versionNonce": 1938102480,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          -0.613,
+          25.659
+        ],
+        [
+          -2.412,
+          30
+        ],
+        [
+          -5.272,
+          33.728
+        ],
+        [
+          -9,
+          36.588
+        ],
+        [
+          -13.341,
+          38.387
+        ],
+        [
+          -18,
+          39
+        ],
+        [
+          -219,
+          39
+        ],
+        [
+          -223.659,
+          39.613
+        ],
+        [
+          -228,
+          41.412
+        ],
+        [
+          -231.728,
+          44.272
+        ],
+        [
+          -234.588,
+          48
+        ],
+        [
+          -236.387,
+          52.341
+        ],
+        [
+          -237,
+          57
+        ],
+        [
+          -237,
+          136
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 186.34,
+      "y": 248.175,
+      "width": 182.66,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-0-first-label",
+      "version": 1,
+      "seed": 1232267647,
+      "versionNonce": 702835342,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "RegexRouter",
+      "originalText": "RegexRouter",
+      "textAlign": "right",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "kafka-smt-path-0-mid-shape",
+      "type": "rectangle",
+      "x": 104.5,
+      "y": 327,
+      "width": 587,
+      "height": 116,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF0FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1983303510,
+      "version": 1,
+      "versionNonce": 1068486620,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-0-mid"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 16
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 346.975,
+      "y": 364.3,
+      "width": 102.05,
+      "height": 41.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-0-mid-caption",
+      "version": 1,
+      "seed": 1973774090,
+      "versionNonce": 1907160525,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-path-0-mid"
+      ],
+      "fontFamily": 2,
+      "fontSize": 36,
+      "text": "orders",
+      "originalText": "orders",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 33
+    },
+    {
+      "id": "kafka-smt-path-0-second",
+      "type": "arrow",
+      "x": 398,
+      "y": 455,
+      "width": 0,
+      "height": 146,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1734147946,
+      "version": 1,
+      "versionNonce": 1787107301,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          146
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 123.78,
+      "y": 491.175,
+      "width": 245.22,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-0-second-label",
+      "version": 1,
+      "seed": 201887025,
+      "versionNonce": 230811710,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "TimestampRouter",
+      "originalText": "TimestampRouter",
+      "textAlign": "right",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "kafka-smt-path-0-output",
+      "type": "rectangle",
+      "x": 104,
+      "y": 613,
+      "width": 588,
+      "height": 130,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF7F0",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 496892573,
+      "version": 1,
+      "versionNonce": 1091759825,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-0-final"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 19
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-path-0-ok-1",
+      "type": "ellipse",
+      "x": 143.84,
+      "y": 647.84,
+      "width": 60.32,
+      "height": 60.32,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#55B685",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1262082264,
+      "version": 1,
+      "versionNonce": 427606737,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-0-ok",
+        "kafka-smt-path-0-final"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-circle",
+        "libraryElement": "status-success-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "kafka-smt-path-0-ok-2",
+      "type": "line",
+      "x": 159.44,
+      "y": 678,
+      "width": 29.12,
+      "height": 20.8,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1378912610,
+      "version": 1,
+      "versionNonce": 456817800,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-0-ok",
+        "kafka-smt-path-0-final"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10.4,
+          10.4
+        ],
+        [
+          29.12,
+          -10.4
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "roundness": null,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-check",
+        "libraryElement": "status-success-check"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 287.09,
+      "y": 656.725,
+      "width": 281.82,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-result",
+      "version": 1,
+      "seed": 62181215,
+      "versionNonce": 1852670231,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-path-0-final"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "orders-20240102",
+      "originalText": "orders-20240102",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "kafka-smt-path-1-first",
+      "type": "arrow",
+      "x": 805,
+      "y": 180,
+      "width": 237,
+      "height": 136,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 703126738,
+      "version": 1,
+      "versionNonce": 1694370963,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          21
+        ],
+        [
+          0.613,
+          25.659
+        ],
+        [
+          2.412,
+          30
+        ],
+        [
+          5.272,
+          33.728
+        ],
+        [
+          9,
+          36.588
+        ],
+        [
+          13.341,
+          38.387
+        ],
+        [
+          18,
+          39
+        ],
+        [
+          219,
+          39
+        ],
+        [
+          223.659,
+          39.613
+        ],
+        [
+          228,
+          41.412
+        ],
+        [
+          231.728,
+          44.272
+        ],
+        [
+          234.588,
+          48
+        ],
+        [
+          236.387,
+          52.341
+        ],
+        [
+          237,
+          57
+        ],
+        [
+          237,
+          136
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 1071,
+      "y": 248.175,
+      "width": 245.22,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-1-first-label",
+      "version": 1,
+      "seed": 350499066,
+      "versionNonce": 270512486,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "TimestampRouter",
+      "originalText": "TimestampRouter",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "kafka-smt-path-1-mid-shape",
+      "type": "rectangle",
+      "x": 748.5,
+      "y": 327,
+      "width": 587,
+      "height": 116,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF0FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 934809750,
+      "version": 1,
+      "versionNonce": 1647908441,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-1-mid"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 16
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 827.85,
+      "y": 364.3,
+      "width": 428.3,
+      "height": 41.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-1-mid-caption",
+      "version": 1,
+      "seed": 674479759,
+      "versionNonce": 1213672997,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-path-1-mid"
+      ],
+      "fontFamily": 2,
+      "fontSize": 36,
+      "text": "cdc.shop.orders-20240102",
+      "originalText": "cdc.shop.orders-20240102",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 33
+    },
+    {
+      "id": "kafka-smt-path-1-second",
+      "type": "arrow",
+      "x": 1042,
+      "y": 455,
+      "width": 0,
+      "height": 146,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 737607668,
+      "version": 1,
+      "versionNonce": 88571099,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          146
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 1071,
+      "y": 491.175,
+      "width": 182.66,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-path-1-second-label",
+      "version": 1,
+      "seed": 285699143,
+      "versionNonce": 598309295,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "RegexRouter",
+      "originalText": "RegexRouter",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "type": "text",
+      "x": 1071,
+      "y": 538.175,
+      "width": 132.66,
+      "height": 35.65,
+      "strokeColor": "#8C5400",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-unmatched",
+      "version": 1,
+      "seed": 128829911,
+      "versionNonce": 1951707768,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "No match",
+      "originalText": "No match",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "kafka-smt-path-1-output",
+      "type": "rectangle",
+      "x": 748,
+      "y": 613,
+      "width": 588,
+      "height": 130,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#FFF6D8",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1362622979,
+      "version": 1,
+      "versionNonce": 785417711,
+      "isDeleted": false,
+      "groupIds": [
+        "kafka-smt-path-1-final"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 19
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 827.85,
+      "y": 657.3,
+      "width": 428.3,
+      "height": 41.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "kafka-smt-unchanged",
+      "version": 1,
+      "seed": 564880464,
+      "versionNonce": 686900647,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-path-1-final"
+      ],
+      "fontFamily": 2,
+      "fontSize": 36,
+      "text": "cdc.shop.orders-20240102",
+      "originalText": "cdc.shop.orders-20240102",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 33
+    },
+    {
+      "type": "line",
+      "x": 829,
+      "y": 710,
+      "width": 150,
+      "height": 0,
+      "strokeColor": "#F2BD4D",
+      "backgroundColor": "transparent",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "kafka-smt-kept-prefix",
+      "version": 1,
+      "seed": 1888885809,
+      "versionNonce": 180959090,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "kafka-smt-path-1-final"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          150,
+          0
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+<head>
+  <!--
+Made with Book Theme
+https://github.com/alex-shpak/hugo-book
+-->
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="商户能否给现有的订单导入工具单独装一个解析器？从订单导入、Java SPI、Git 和 VS Code 的例子看宿主怎样发现、选择和组合插件，以及如何处理故障隔离和卸载。">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark"><meta property="og:url" content="https://yeqown.xyz/2026/12/24/plugin-design-patterns/">
+	<meta property="og:site_name" content="Yeqown">
+	<meta property="og:title" content="插件系统是如何设计的：从扩展点到加载、调用与隔离">
+	<meta property="og:description" content="商户能否给现有的订单导入工具单独装一个解析器？从订单导入、Java SPI、Git 和 VS Code 的例子看宿主怎样发现、选择和组合插件，以及如何处理故障隔离和卸载。">
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-24T09:39:25+08:00">
+		<meta property="article:modified_time" content="2026-12-24T09:39:25+08:00">
+		<meta property="article:tag" content="插件">
+		<meta property="article:tag" content="DeepSeek Harness">
+		<meta property="article:tag" content="Visual Studio Code">
+		<meta property="article:tag" content="Java">
+
+
+	<meta itemprop="name" content="插件系统是如何设计的：从扩展点到加载、调用与隔离">
+	<meta itemprop="description" content="商户能否给现有的订单导入工具单独装一个解析器？从订单导入、Java SPI、Git 和 VS Code 的例子看宿主怎样发现、选择和组合插件，以及如何处理故障隔离和卸载。">
+	<meta itemprop="datePublished" content="2026-12-24T09:39:25+08:00">
+	<meta itemprop="dateModified" content="2026-12-24T09:39:25+08:00">
+	<meta itemprop="wordCount" content="863">
+	<meta itemprop="keywords" content="插件,DeepSeek Harness,Visual Studio Code,Java">
+
+<title>插件系统是如何设计的：从扩展点到加载、调用与隔离 · Yeqown</title>
+<link rel="icon" href="/favicon.png" >
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="https://yeqown.xyz/2026/12/24/plugin-design-patterns/">
+<link rel="stylesheet" href="/book.min.55f02af2b88c3650c3c2020771d0790e4099a4e96edf8e87ff7dd0098f84dc6b.css" integrity="sha256-VfAq8riMNlDDwgIHcdB5DkCZpOlu346H/33QCY&#43;E3Gs=" crossorigin="anonymous">
+
+
+  <script defer src="/fuse.min.js"></script>
+  <script defer src="/en.search.min.d5cc43c075eace7db1d92f3fdcb3487cd04201f4bd8f0a9585c9c2241ffab33b.js" integrity="sha256-1cxDwHXqzn2x2S8/3LNIfNBCAfS9jwqVhcnCJB/6szs=" crossorigin="anonymous"></script>
+
+
+
+  
+  <link rel="stylesheet" href="/journal.min.9cdf079c0d61e361be95fcc0d3f3dda359530316ac14113c90c45d55efa867b7.css">
+</head>
+<body dir="ltr" class="book-kind-page book-type-posts">
+  <input type="checkbox" class="hidden toggle" id="menu-control" />
+  <input type="checkbox" class="hidden toggle" id="toc-control" />
+  <header class="journal-masthead">
+    <div class="journal-bar">
+      <a class="journal-brand" href="/">
+        
+          <img src="/favicon.png" alt="" width="40" height="40">
+        
+        <span>Yeqown</span>
+      </a>
+      <nav aria-label="站点导航">
+        <a href="/">文章</a>
+        <a href="/categories/">分类</a>
+        <a href="/tags/">标签</a>
+        <a href="/docs/aboutme/">关于我</a>
+      </nav>
+      
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" 
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" data-hotkeys="s/" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+    </div>
+  </header>
+  <main class="container flex">
+
+
+    <div class="book-page">
+      <header class="book-header hidden">
+        
+<div class="flex align-center justify-between">
+  <label for="menu-control">
+    <img src="/icons/menu.svg" class="book-icon" alt="Menu" />
+  </label>
+
+  <h3>插件系统是如何设计的：从扩展点到加载、调用与隔离</h3>
+
+  <label for="toc-control">
+    
+    <img src="/icons/toc.svg" class="book-icon" alt="Table of Contents" />
+    
+  </label>
+</div>
+
+
+  
+  <aside class="hidden">
+    
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-插件的由来">1. 插件的由来</a>
+      <ul>
+        <li><a href="#11-从硬编码到插件化">1.1 从硬编码到插件化</a></li>
+        <li><a href="#12-宿主扩展点与插件">1.2 宿主、扩展点与插件</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-插件系统的设计模式与实现机制">2. 插件系统的设计模式与实现机制</a>
+      <ul>
+        <li><a href="#21-微内核组织宿主与插件">2.1 微内核：组织宿主与插件</a></li>
+        <li><a href="#22-注册表与策略模式发现和选择插件">2.2 注册表与策略模式：发现和选择插件</a></li>
+        <li><a href="#23-hook在特定时机介入执行流程">2.3 Hook：在特定时机介入执行流程</a></li>
+        <li><a href="#24-事件订阅让多个插件响应变化">2.4 事件订阅：让多个插件响应变化</a></li>
+        <li><a href="#25-pipeline组合多个插件完成处理">2.5 Pipeline：组合多个插件完成处理</a></li>
+        <li><a href="#26-执行隔离进程线程与沙箱">2.6 执行隔离：进程、线程与沙箱</a></li>
+        <li><a href="#27-总结">2.7 总结</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-设计一个支持插件的系统要考虑哪些问题">3. 设计一个支持插件的系统，要考虑哪些问题？</a>
+      <ul>
+        <li><a href="#31-需要插件化吗">3.1 需要插件化吗？</a></li>
+        <li><a href="#32-宿主和插件怎么分工">3.2 宿主和插件怎么分工？</a></li>
+        <li><a href="#33-怎样管理插件">3.3 怎样管理插件？</a></li>
+        <li><a href="#34-选哪种隔离模式">3.4 选哪种隔离模式？</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-总结">4. 总结</a></li>
+    <li><a href="#5-参考资料">5. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+  </aside>
+  
+ 
+      </header>
+
+      
+      
+<article class="markdown book-post">
+  <header class="journal-header">
+    <div class="journal-meta">
+      <div><a href="/categories/%E6%9E%B6%E6%9E%84/">架构</a></div>
+      <time datetime="2026-12-24">2026 年 12 月 24 日</time>
+      
+    </div>
+    
+    <h1>
+      
+        
+          
+          
+          <span style="font-size:min(3rem,9.5cqi)">插件系统是如何设计的</span>
+          
+        
+      
+        
+          
+          
+          <small style="font-size:min(1.85rem,7.3076923076923075cqi)">从扩展点到加载、调用与隔离</small>
+        
+      
+    </h1>
+    
+    <div class="journal-tags"><a href="/tags/%E6%8F%92%E4%BB%B6/">插件</a> · <a href="/tags/DeepSeek-Harness/">DeepSeek Harness</a> · <a href="/tags/Visual-Studio-Code/">Visual Studio Code</a> · <a href="/tags/Java/">Java</a></div>
+    
+  </header>
+  <div class="book-post-content markdown-inner"><p>在 Chrome 里装个翻译扩展，选中一段话就能翻译。给 VS Code 装上 Go 扩展，写代码时就能直接跳到函数定义。就连平时用来提交代码的 Git，也能挂上自己写的 Hook 脚本，在提交前检查一遍代码。那么插件（扩展）系统是怎么设计出来的呢？</p>
+<p>我们把接口抽出来，各个实现就能分开维护。可要是接入新实现还得改主程序，哪怕只加一行注册代码，用户也得等主程序发新版。</p>
+<p>这篇文章讨论的<strong>插件</strong>可以独立交付、单独安装。只要插件遵守主程序的约定，接入它就不用改动主程序的代码。</p>
+<p>刚才说的浏览器、编辑器和 Git，都可以当<strong>宿主</strong>。宿主留给外部代码接入的位置，叫作<strong>扩展点</strong>。</p>
+<blockquote class='book-hint '>
+<p>再大白话一点：宿主像是一个操作系统，然后它提供 API（协议）来和插件程序交互，让插件可以有限的控制系统，或数据，或行为。</p>
+</blockquote><h2 id="1-插件的由来">1. 插件的由来<a class="anchor" href="#1-%e6%8f%92%e4%bb%b6%e7%9a%84%e7%94%b1%e6%9d%a5">#</a></h2>
+<h3 id="11-从硬编码到插件化">1.1 从硬编码到插件化<a class="anchor" href="#11-%e4%bb%8e%e7%a1%ac%e7%bc%96%e7%a0%81%e5%88%b0%e6%8f%92%e4%bb%b6%e5%8c%96">#</a></h3>
+<p>假设我们写了个小工具，用来导入订单。起初只收 CSV 文件，读文件、解析订单、写数据库，顺着写下来就行。后来要支持 Excel，代码里就多了这么一段判断。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#66d9ef">switch</span> <span style="color:#a6e22e">ext</span> {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">case</span> <span style="color:#e6db74">&#34;.csv&#34;</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">orders</span>, <span style="color:#a6e22e">err</span> = <span style="color:#a6e22e">parseCSV</span>(<span style="color:#a6e22e">file</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">case</span> <span style="color:#e6db74">&#34;.xlsx&#34;</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">orders</span>, <span style="color:#a6e22e">err</span> = <span style="color:#a6e22e">parseExcel</span>(<span style="color:#a6e22e">file</span>)
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">default</span>:
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Errorf</span>(<span style="color:#e6db74">&#34;不支持的文件类型 %s&#34;</span>, <span style="color:#a6e22e">ext</span>)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><p>只有这两种格式，代码挺好懂，也好维护。可接下来，有的商户想用 JSON，有的想用自己那套文本格式。就算商户愿意自己写解析器，我们还是得改这个 <code>switch</code>，再发一次版。</p>
+<p>那能不能让商户写好解析器，自己装上就用？</p>
+<p>可以把解析器从导入流程里单独拿出来。双方先约好，解析器接收文件流，成功就返回原始订单列表，失败就返回错误。至于这次该用哪个解析器，导入工具看文件后缀就知道了。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/parser-evolution.svg"
+    alt="上图的导入器内置 CSV 和 Excel 两个分支，下图的导入器加载独立安装的解析器，按后缀查表，新增 JSON 支持无需重编译导入器。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>从分支到扩展点</figcaption>
+</figure>
+<p>商户把 JSON 插件装好，导入工具启动时就会加载它。插件在宿主的注册表里添上一项 <code>parsers[&quot;.json&quot;] = parseJSON</code>。下面这段 Go 代码只看宿主拿到文件后缀以后，怎么查表、调用解析器。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-go" data-lang="go"><span style="display:flex;"><span><span style="color:#66d9ef">type</span> <span style="color:#a6e22e">Parser</span> <span style="color:#66d9ef">func</span>(<span style="color:#a6e22e">io</span>.<span style="color:#a6e22e">Reader</span>) ([]<span style="color:#a6e22e">RawOrder</span>, <span style="color:#66d9ef">error</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">type</span> <span style="color:#a6e22e">Registry</span> <span style="color:#66d9ef">map</span>[<span style="color:#66d9ef">string</span>]<span style="color:#a6e22e">Parser</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">func</span> (<span style="color:#a6e22e">r</span> <span style="color:#a6e22e">Registry</span>) <span style="color:#a6e22e">parse</span>(<span style="color:#a6e22e">ext</span> <span style="color:#66d9ef">string</span>, <span style="color:#a6e22e">file</span> <span style="color:#a6e22e">io</span>.<span style="color:#a6e22e">Reader</span>) ([]<span style="color:#a6e22e">RawOrder</span>, <span style="color:#66d9ef">error</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">p</span>, <span style="color:#a6e22e">ok</span> <span style="color:#f92672">:=</span> <span style="color:#a6e22e">r</span>[<span style="color:#a6e22e">ext</span>]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> !<span style="color:#a6e22e">ok</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">nil</span>, <span style="color:#a6e22e">fmt</span>.<span style="color:#a6e22e">Errorf</span>(<span style="color:#e6db74">&#34;不支持的文件类型 %s&#34;</span>, <span style="color:#a6e22e">ext</span>)
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#a6e22e">p</span>(<span style="color:#a6e22e">file</span>)
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><h3 id="12-宿主扩展点与插件">1.2 宿主、扩展点与插件<a class="anchor" href="#12-%e5%ae%bf%e4%b8%bb%e6%89%a9%e5%b1%95%e7%82%b9%e4%b8%8e%e6%8f%92%e4%bb%b6">#</a></h3>
+<p>对照刚才的代码，导入工具就是<strong>宿主</strong>，它开放给商户的文件解析这一步，就是<strong>扩展点</strong>。商户能单独装上的 CSV、Excel 和 JSON 解析器就是<strong>插件</strong>。至于哪个后缀对应哪个解析器，查注册表就知道了。</p>
+<p>分工定下来了，插件怎么交给宿主呢？拿 Java 程序来说，商户可以把解析器打成 JAR，加到类路径里，宿主启动时就能按约定找到它。Git 则可以直接执行一个脚本。</p>
+<blockquote class='book-hint '>
+<p><strong>插件化不要求热加载。</strong> 安装新插件后，重启宿主程序再加载它也很常见。</p>
+</blockquote><h2 id="2-插件系统的设计模式与实现机制">2. 插件系统的设计模式与实现机制<a class="anchor" href="#2-%e6%8f%92%e4%bb%b6%e7%b3%bb%e7%bb%9f%e7%9a%84%e8%ae%be%e8%ae%a1%e6%a8%a1%e5%bc%8f%e4%b8%8e%e5%ae%9e%e7%8e%b0%e6%9c%ba%e5%88%b6">#</a></h2>
+<p><strong>插件化是一种架构能力。</strong> 宿主得先把扩展点开放出来，约定好怎么发现、加载和调用单独交付的插件。实际上现在也已经有一些常见的 “模式”。</p>
+<table>
+	<thead>
+			<tr>
+					<th>设计问题</th>
+					<th>模式或机制</th>
+					<th>宿主需要明确的约定</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>如何分工</td>
+					<td>微内核</td>
+					<td>核心保留哪些职责，插件提供哪些服务</td>
+			</tr>
+			<tr>
+					<td>如何选择</td>
+					<td>注册表与策略模式</td>
+					<td>多个插件都能处理时，这次选谁</td>
+			</tr>
+			<tr>
+					<td>何时介入</td>
+					<td>Hook</td>
+					<td>在哪一步调用插件，返回值能否改变流程</td>
+			</tr>
+			<tr>
+					<td>如何通知</td>
+					<td>事件订阅</td>
+					<td>哪些变化对外发布，订阅者能拿到什么</td>
+			</tr>
+			<tr>
+					<td>如何组合</td>
+					<td>Pipeline</td>
+					<td>上一步的输出怎样交给下一步</td>
+			</tr>
+			<tr>
+					<td>如何隔离</td>
+					<td>进程、线程与沙箱</td>
+					<td>故障会波及谁，插件能访问哪些资源</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="21-微内核组织宿主与插件">2.1 微内核：组织宿主与插件<a class="anchor" href="#21-%e5%be%ae%e5%86%85%e6%a0%b8%e7%bb%84%e7%bb%87%e5%ae%bf%e4%b8%bb%e4%b8%8e%e6%8f%92%e4%bb%b6">#</a></h3>
+<p>微内核架构把稳定的基础机制留给核心，把需要独立扩展的功能交给插件。那谁来加载插件、管理依赖、回收资源呢？这些事可以由核心统一负责，也可以交给专门的插件管理组件。</p>
+<p>具备依赖管理能力的插件框架可以根据依赖关系安排初始化顺序。比如，一个插件声明了对某项服务的依赖，框架就可以等服务就绪后再初始化这个插件。至于服务内部怎么存数据、怎么处理请求，由提供服务的插件决定。</p>
+<p><a href="https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/architecture.zh.md">DeepSeek Harness（<code>dsh</code>）</a>把工具注册表和智能体循环也组织成插件，用 Cordis 管理插件的加载、依赖和清理。假设要给智能体加一个读文件的工具，可以通过 <code>dsh plugin</code> 单独安装工具插件，智能体循环的代码不用改。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/deepseek-harness.svg"
+    alt="工具插件把 read_file 注册到工具服务，智能体循环通过这项服务发起调用。三个插件由 Cordis 管理，卸载工具插件时撤销它的注册。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>DeepSeek Harness 的工具注册与调用</figcaption>
+</figure>
+<p>我们顺着图里的编号走一遍，看看官方<a href="https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/cookbook/adding-a-tool.zh.md">工具编写示例</a>里的 <code>read_file</code> 是怎么注册和调用的，卸载插件时又会发生什么。</p>
+<ol>
+<li><strong>注册</strong>。工具插件用 <code>inject = ['tools']</code> 声明依赖。服务就绪后，插件在 <code>apply(ctx)</code> 里调用 <code>ctx.tools.register(...)</code>，登记工具名、参数定义和执行函数。</li>
+<li><strong>分派</strong>。模型请求调用 <code>read_file</code> 时，智能体循环把请求交给 <code>dsh-tools</code> 提供的工具服务。</li>
+<li><strong>执行</strong>。工具服务找到相应定义，校验参数后调用 <code>execute</code>。真正打开文件的代码在工具插件里。</li>
+<li><strong>卸载</strong>。Cordis 清理工具插件注册的资源，撤销 <code>read_file</code> 的注册。后续请求就无法再通过注册表找到这个实现。</li>
+</ol>
+<h3 id="22-注册表与策略模式发现和选择插件">2.2 注册表与策略模式：发现和选择插件<a class="anchor" href="#22-%e6%b3%a8%e5%86%8c%e8%a1%a8%e4%b8%8e%e7%ad%96%e7%95%a5%e6%a8%a1%e5%bc%8f%e5%8f%91%e7%8e%b0%e5%92%8c%e9%80%89%e6%8b%a9%e6%8f%92%e4%bb%b6">#</a></h3>
+<p><strong>注册表</strong>回答两个问题。宿主现在能调用哪些实现？各自能用在哪儿？宿主可以读已安装插件的清单来发现这些实现，也可以在加载时让插件自己来登记。等请求来了，再从表里挑出符合条件的候选项。</p>
+<p>如果这些实现都能实现了相同的扩展点，宿主就可以在运行时选用其中一个。<strong>策略模式</strong> 就可以发挥用处了。</p>
+<p>注册表回答“有哪些可选”，选择规则回答“这次用哪个”。即使注册表里的内容不变，宿主也可以按文件类型、插件优先级或用户配置做出不同的选择。</p>
+<p>假设 VS Code 里有两个扩展都能格式化 JavaScript 文件。扩展激活后，可以通过 <a href="https://github.com/microsoft/vscode/blob/1.105.1/src/vscode-dts/vscode.d.ts#L14957-L14968"><code>registerDocumentFormattingEditProvider</code></a> 登记格式化器，同时声明它适用于哪些文档。</p>
+<p>要让 JavaScript 文件默认使用 Prettier，可以按<a href="https://github.com/prettier/prettier-vscode/blob/v11.0.0/README.md#default-formatter">扩展的配置说明</a>在 <code>settings.json</code> 里写下这项设置。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;[javascript]&#34;</span>: {
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&#34;editor.defaultFormatter&#34;</span>: <span style="color:#e6db74">&#34;esbenp.prettier-vscode&#34;</span>
+</span></span><span style="display:flex;"><span>  }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><p>手动执行“格式化文档”时，VS Code 先找出<a href="https://github.com/microsoft/vscode/blob/1.105.1/src/vs/editor/contrib/format/browser/format.ts#L299-L307">能处理当前文档的格式化器</a>，再按<a href="https://github.com/microsoft/vscode/blob/1.105.1/src/vs/workbench/contrib/format/browser/formatActionsMultiple.ts#L109-L161">默认格式化器的扩展标识</a>选中 Prettier。另一个扩展即使也支持 JavaScript，这次也不会接着把文件再改一遍。</p>
+<h3 id="23-hook在特定时机介入执行流程">2.3 Hook：在特定时机介入执行流程<a class="anchor" href="#23-hook%e5%9c%a8%e7%89%b9%e5%ae%9a%e6%97%b6%e6%9c%ba%e4%bb%8b%e5%85%a5%e6%89%a7%e8%a1%8c%e6%b5%81%e7%a8%8b">#</a></h3>
+<p>Hook 是宿主在执行流程里预留的调用点。跑到这一步，宿主就按约定调用插件。</p>
+<p>比如 Git 在提交前后都留了 <a href="https://git-scm.com/docs/githooks/2.54.0">Hook</a>。用户安装的检查脚本是插件。如果想拦住带行尾空格的提交，脚本应该挂在哪一步？</p>
+<p><code>pre-commit</code> 返回非零退出码，可以让 Git 中止这次提交。换成 <code>post-commit</code>，脚本执行时提交已经生成，再返回非零也撤不回它。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/git-hooks.svg"
+    alt="pre-commit 返回非零时 Git 中止提交，返回零时 Git 可以继续创建提交。post-commit 在提交生成后运行，失败也无法撤回提交。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>Git 提交前后的 Hook</figcaption>
+</figure>
+<p>自己设计 Hook 时，得跟插件作者约定好三件事。宿主在哪一步调用插件？插件能拿到哪些数据？<strong>插件返回错误时，宿主会中止流程，还是继续往下走？</strong></p>
+<h3 id="24-事件订阅让多个插件响应变化">2.4 事件订阅：让多个插件响应变化<a class="anchor" href="#24-%e4%ba%8b%e4%bb%b6%e8%ae%a2%e9%98%85%e8%ae%a9%e5%a4%9a%e4%b8%aa%e6%8f%92%e4%bb%b6%e5%93%8d%e5%ba%94%e5%8f%98%e5%8c%96">#</a></h3>
+<p>同一件事发生了，好几个插件都想知道，这时候就可以用事件订阅。插件先把监听函数登记到宿主这里，等事件发生，宿主再通知各个订阅者。每个订阅者都能直接用事件带过来的数据，不必拿到其他订阅者的处理结果。这是观察者模式的一种常见用法。</p>
+<p>以 VS Code 为例。格式化一份文档通常只选一个格式化器，保存文档后却可能有多个扩展想知道。假设装了两个 Markdown 扩展，一个刷新预览，一个统计字数。它们都可以订阅 <a href="https://github.com/microsoft/vscode/blob/1.105.1/src/vscode-dts/vscode.d.ts#L14175-L14193"><code>workspace.onDidSaveTextDocument</code></a>。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/save-event.svg"
+    alt="VS Code 写入文档后将同一次保存事件分别发给预览扩展和字数统计扩展，两个回调都能取得文档，彼此不传递结果。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>两个扩展订阅同一个保存事件</figcaption>
+</figure>
+<p>文件写入磁盘后，两个监听函数各自拿到文档。字数统计失败，文件也已经保存了。再加一个更新搜索索引的扩展，前两个监听函数都不用改。</p>
+<p>Hook 和事件订阅有交集。Hook 规定宿主在流程的哪一步调用外部代码，事件订阅规定哪些监听者会收到通知。一个 Hook 也可以用来通知插件某件事已经发生，比如 Git 的 <code>post-commit</code>。</p>
+<h3 id="25-pipeline组合多个插件完成处理">2.5 Pipeline：组合多个插件完成处理<a class="anchor" href="#25-pipeline%e7%bb%84%e5%90%88%e5%a4%9a%e4%b8%aa%e6%8f%92%e4%bb%b6%e5%ae%8c%e6%88%90%e5%a4%84%e7%90%86">#</a></h3>
+<p>Pipeline（管道）把多个插件按顺序串起来。宿主将原始数据交给第一个插件，<strong>各处理阶段按照约定传递和转换数据</strong>。如果某个阶段要求提前结束，宿主就跳过后续阶段。</p>
+<p>同样几个插件，换个顺序，结果就可能变了。前一个插件刚加上、删掉或者改了名的字段，没准正是后一个插件要读的。</p>
+<p>Kafka Connect 自带一些<a href="https://github.com/apache/kafka/blob/3.4.0/docs/connect.html#L107-L117">单条消息转换（SMT）</a>，也支持安装外部 SMT。</p>
+<p>连接器用 <code>transforms</code> 按执行顺序列出各个 SMT 的别名，再用 <code>transforms.&lt;别名&gt;.type</code> 指定对应的实现类。运行时，<a href="https://github.com/apache/kafka/blob/3.4.0/connect/runtime/src/main/java/org/apache/kafka/connect/runtime/TransformationChain.java#L41-L55">转换链</a>对每条记录依次调用各个转换器的 <code>apply</code>。如果某一步返回 <code>null</code>，这条记录就被过滤掉，后续转换器也不会再收到它。</p>
+<p>假设我们用 Debezium 把用户表的变更同步到下游。就拿带 <code>before</code>、<code>after</code> 等字段的变更事件来说，新增一行时，<code>user_name</code> 在 <code>after</code> 里。下游只要新增的那一行，还想把 <code>user_name</code> 改成 <code>username</code>。</p>
+<p>装好 Debezium 插件后，可以把它的 <a href="https://github.com/debezium/debezium/blob/v2.2.1.Final/debezium-core/src/main/java/io/debezium/transforms/ExtractNewRecordState.java#L165-L188"><code>ExtractNewRecordState</code></a> 和 Kafka Connect 自带的 <a href="https://github.com/apache/kafka/blob/3.4.0/connect/transforms/src/main/java/org/apache/kafka/connect/transforms/ReplaceField.java#L164-L192"><code>ReplaceField$Value</code></a> 串起来。前者取出 <code>after</code>，后者重命名记录值顶层的字段。下面只列出转换配置。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-properties" data-lang="properties"><span style="display:flex;"><span><span style="color:#a6e22e">transforms</span><span style="color:#f92672">=</span><span style="color:#e6db74">unwrap,rename</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">transforms.unwrap.type</span><span style="color:#f92672">=</span><span style="color:#e6db74">io.debezium.transforms.ExtractNewRecordState</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">transforms.rename.type</span><span style="color:#f92672">=</span><span style="color:#e6db74">org.apache.kafka.connect.transforms.ReplaceField$Value</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">transforms.rename.renames</span><span style="color:#f92672">=</span><span style="color:#e6db74">user_name:username</span></span></span></code></pre></div><p>我用 Debezium 2.2.1.Final 和 Kafka Connect 3.4.0 在本地构造了一条带 schema 的 <code>SourceRecord</code>，分别按两种顺序调用这两个转换器的 <code>apply</code>。表里只看用户名字段在记录值里的位置。</p>
+<table>
+	<thead>
+			<tr>
+					<th>执行顺序</th>
+					<th>第一步之后</th>
+					<th>第二步之后</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>unwrap,rename</code></td>
+					<td><code>user_name</code></td>
+					<td><code>username</code></td>
+			</tr>
+			<tr>
+					<td><code>rename,unwrap</code></td>
+					<td><code>after.user_name</code></td>
+					<td><code>user_name</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>顺序反过来，两个转换器都跑完了，也没报错。可再看一眼，字段名怎么还是 <code>user_name</code>？</p>
+<p>往前看一步就明白了。轮到 <code>rename</code> 时，<code>user_name</code> 还在 <code>after</code> 里，顶层找不到这个字段。等 <code>unwrap</code> 把这一行取出来，改名那一步已经过去了。</p>
+<h3 id="26-执行隔离进程线程与沙箱">2.6 执行隔离：进程、线程与沙箱<a class="anchor" href="#26-%e6%89%a7%e8%a1%8c%e9%9a%94%e7%a6%bb%e8%bf%9b%e7%a8%8b%e7%ba%bf%e7%a8%8b%e4%b8%8e%e6%b2%99%e7%ae%b1">#</a></h3>
+<p>在讨论怎么隔离插件之前，得先问三个问题。插件执行太久，谁得跟着等？插件崩了，谁会一起退出？插件到底能访问哪些资源？</p>
+<table>
+	<thead>
+			<tr>
+					<th>对比项</th>
+					<th>工作线程</th>
+					<th>独立进程</th>
+					<th>沙箱</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>主要优点</td>
+					<td><strong>创建和通信开销通常比进程小</strong>，线程间可以直接共享内存</td>
+					<td><strong>隔离故障</strong>，可以单独重启崩溃的插件进程，宿主继续运行</td>
+					<td><strong>按需授权</strong>，只开放插件必需的资源和接口</td>
+			</tr>
+			<tr>
+					<td>界面响应</td>
+					<td>工作线程负责计算，主线程可继续处理输入</td>
+					<td>主线程可异步发送请求，稍后接收结果</td>
+					<td>如果仍在主线程上做耗时计算，界面照样会卡住</td>
+			</tr>
+			<tr>
+					<td>崩溃影响</td>
+					<td>原生库崩溃可能带走整个进程</td>
+					<td>崩溃通常只影响该进程，共用它的插件会一起退出</td>
+					<td>进程内的沙箱运行时一旦崩溃，宿主也可能退出</td>
+			</tr>
+			<tr>
+					<td>安全边界</td>
+					<td>同一进程内的线程共享地址空间，单靠线程无法隔离内存和权限</td>
+					<td>有独立的地址空间，文件和网络访问权限仍取决于系统配置</td>
+					<td>按授权规则限制插件能访问的资源，可以在宿主进程内实现</td>
+			</tr>
+			<tr>
+					<td>额外代价</td>
+					<td>共享可变数据时要协调并发读写</td>
+					<td>额外占用内存，还要处理进程间通信和超时</td>
+					<td>要维护权限规则，部分操作得由宿主代办</td>
+			</tr>
+			<tr>
+					<td>适用场景</td>
+					<td>可信插件频繁访问宿主内存中的数据</td>
+					<td>原生插件崩溃时，其他任务仍需继续</td>
+					<td>第三方代码只需要少量权限</td>
+			</tr>
+	</tbody>
+</table>
+<p>VS Code 桌面版的<a href="https://code.visualstudio.com/api/advanced-topics/extension-host">扩展宿主（Extension Host）</a>可以在一个独立的 Node.js 进程里运行多个扩展。扩展 A 长时间占用 JavaScript 线程时，编辑器仍能响应按键，但扩展 B 得等 A 让出这条线程才能执行回调。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/extension-host.svg"
+    alt="VS Code 桌面版的编辑器与扩展宿主运行在不同进程中。扩展 A 和 B 共用同一个扩展宿主，彼此仍可能阻塞。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>VS Code 桌面版的扩展宿主</figcaption>
+</figure>
+<p>假设订单导入工具用 Java 开发。宿主把文件读入一个字节数组，再把解析任务提交给线程池。只要后续没有线程修改这个数组，运行在<strong>工作线程</strong>里的自家解析器就可以直接读它，省去进程间传递文件内容的开销。</p>
+<p>换成商户自己提供的解析器，可以给每家商户分配一个<strong>独立进程</strong>。甲的解析器崩了，乙的订单还能继续导入。可两个进程要是沿用同一个账号，甲的解析器可能照样能打开乙的订单文件。这时可以再加一层<strong>沙箱</strong>，限制解析器能读哪些数据。</p>
+<blockquote class='book-hint tip'>
+<p><strong>沙箱靠什么隔离代码？</strong></p>
+<p>在 <a href="https://docs.wasmtime.dev/security.html#webassembly-core"><strong>Wasmtime</strong></a> 里，Wasm 模块即使和宿主共用一个进程，也只能在自己的线性内存范围内读写，越界访问会被拦截。模块不能直接发起系统调用。它通过 WASI 接口能读到哪些订单文件，取决于<a href="https://docs.wasmtime.dev/security.html#filesystem-access">宿主授予的权限</a>。</p>
+<p><a href="https://www.chromium.org/developers/design-documents/multi-process-architecture/#sandboxing-the-renderer"><strong>Chromium 的浏览器沙箱</strong></a>借助操作系统限制渲染进程的权限，网页代码无法随意打开本地文件。以 Windows 版为例，渲染进程可以通过进程间通信请求<a href="https://chromium.googlesource.com/chromium/src/&#43;/main/docs/design/sandbox.md#the-broker-process">浏览器进程</a>代办某些操作。浏览器进程只执行策略允许的请求。</p></blockquote><h3 id="27-总结">2.7 总结<a class="anchor" href="#27-%e6%80%bb%e7%bb%93">#</a></h3>
+<p>一次订单导入就能用上本章讲的好几种机制。假设插件作者把插件打成 JAR，在包里声明插件实现了哪些接口。宿主读取这些声明，把各个实现登记到自己维护的注册表里。</p>
+<p><strong>同一个扩展点可以有多个实现。</strong> 比如，CSV 和 JSON 两个解析插件都实现了 <code>OrderParser</code>。导入 <code>order.csv</code> 时，宿主用后缀 <code>.csv</code> 查询注册表，选中 <code>CsvPlugin</code>。等宿主按商户配置选好其余插件，才把文件流交给它。</p>
+<figure>
+  <img
+    src="/images/plugin-design-patterns/order-import-architecture.svg"
+    alt="宿主根据 JAR 声明注册插件。导入 order.csv 时，宿主查询注册表，从 CSV 和 JSON 两个解析器中选出 CsvPlugin，再依次调用 MerchantPlugin 的 OrderMapper 和 OrderValidator 接口。宿主将订单写入外部数据库，事务提交后再通知 NotifyPlugin。三个插件各自隔离运行。"
+    style="display: block; width: 100%; height: auto;"
+  />
+  <figcaption>四个扩展点，三个插件。虚线框表示各个插件的运行边界。</figcaption>
+</figure>
+<p><strong>一个插件也可以参与多个环节。</strong> 图中的 <code>MerchantPlugin</code> 同时实现了 <code>OrderMapper</code> 和 <code>OrderValidator</code>。在这条 Pipeline 里，宿主先调用它把金额从分换算成元，再通过写入前的 Hook 调用它校验订单号。</p>
+<p>校验失败，宿主就中止写入。只有数据库事务提交成功后，订阅了导入完成事件的 <code>NotifyPlugin</code> 才会收到通知。</p>
+<h2 id="3-设计一个支持插件的系统要考虑哪些问题">3. 设计一个支持插件的系统，要考虑哪些问题？<a class="anchor" href="#3-%e8%ae%be%e8%ae%a1%e4%b8%80%e4%b8%aa%e6%94%af%e6%8c%81%e6%8f%92%e4%bb%b6%e7%9a%84%e7%b3%bb%e7%bb%9f%e8%a6%81%e8%80%83%e8%99%91%e5%93%aa%e4%ba%9b%e9%97%ae%e9%a2%98">#</a></h2>
+<p>假设商户愿意自己维护 JSON 解析器，希望往后文件格式变了，换个解析器就能接着导入。轮到我们写宿主，还得多想两步。这家的插件出了错，别家还能正常导入吗？插件说订单没问题，我们就能直接往数据库里写吗？</p>
+<p>从最初开放接口，到后来各自发新版，我们都绕不开这个问题。<strong>哪些决定可以交给插件，哪些规则必须由宿主保证？</strong></p>
+<h3 id="31-需要插件化吗">3.1 需要插件化吗？<a class="anchor" href="#31-%e9%9c%80%e8%a6%81%e6%8f%92%e4%bb%b6%e5%8c%96%e5%90%97">#</a></h3>
+<p>接到扩展需求时，可以先问问，改改配置能解决吗？真要写代码的话，以后谁来维护，谁来发版？</p>
+<p>要是一直只有 CSV 和 Excel 两种格式，又是同一个团队在维护，开头那个 <code>switch</code> 可能就够用了。再比如，两家商户发来的都是 CSV，一家把金额列叫 <code>price</code>，另一家叫 <code>amount</code>。给每家配一份字段映射就能解决。</p>
+<h3 id="32-宿主和插件怎么分工">3.2 宿主和插件怎么分工？<a class="anchor" href="#32-%e5%ae%bf%e4%b8%bb%e5%92%8c%e6%8f%92%e4%bb%b6%e6%80%8e%e4%b9%88%e5%88%86%e5%b7%a5">#</a></h3>
+<p>每打算开放一个扩展点，都应该再问一句，<strong>插件缺失、出错甚至返回错误数据时，宿主应该保证什么？</strong> 还是用订单导入的例子：</p>
+<table>
+	<thead>
+			<tr>
+					<th>环节</th>
+					<th>插件做什么</th>
+					<th>宿主负责什么</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>文件解析</td>
+					<td>把不同格式读成原始订单</td>
+					<td>管理输入流，限制文件大小</td>
+			</tr>
+			<tr>
+					<td>字段转换</td>
+					<td>映射字段，换算金额单位</td>
+					<td>检查币种、精度和金额范围</td>
+			</tr>
+			<tr>
+					<td>写入前校验</td>
+					<td>检查商户自己的订单号规则</td>
+					<td>检查账期，决定提交或回滚</td>
+			</tr>
+			<tr>
+					<td>导入后通知</td>
+					<td>刷新列表、发送通知</td>
+					<td>确认事务已提交，再发布事件</td>
+			</tr>
+	</tbody>
+</table>
+<p>用 Java 来写，宿主可以把这四个环节分别定义成接口，随 API JAR 一起发布。<strong>插件想参与哪一步，就实现哪一步的接口。</strong></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#75715e">// 以下类型都在 demo 包中，每个公开类型单独一个文件，省略导入语句。</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 保留原始字段名和字符串值，留给字段转换环节处理。</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">record</span> <span style="color:#a6e22e">RawOrder</span>(Map<span style="color:#f92672">&lt;</span>String, String<span style="color:#f92672">&gt;</span> fields) {}
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">record</span> <span style="color:#a6e22e">Order</span>(String id, BigDecimal amount, String currency) {}
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">record</span> <span style="color:#a6e22e">ImportSummary</span>(String batchId, <span style="color:#66d9ef">int</span> orderCount) {}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">interface</span> <span style="color:#a6e22e">OrderParser</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/** 返回带点的文件后缀，如 .json。宿主统一转成小写后登记。 */</span>
+</span></span><span style="display:flex;"><span>    String <span style="color:#a6e22e">extension</span>();
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     * 宿主负责打开和关闭输入流，解析器只读。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     * 解析失败时抛出异常，不能把部分结果当作完整订单列表返回。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     */</span>
+</span></span><span style="display:flex;"><span>    List<span style="color:#f92672">&lt;</span>RawOrder<span style="color:#f92672">&gt;</span> <span style="color:#a6e22e">parse</span>(InputStream in) <span style="color:#66d9ef">throws</span> IOException;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">interface</span> <span style="color:#a6e22e">OrderMapper</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/** 映射字段并换算金额单位。宿主检查币种、精度和金额范围。 */</span>
+</span></span><span style="display:flex;"><span>    Order <span style="color:#a6e22e">map</span>(RawOrder raw);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">interface</span> <span style="color:#a6e22e">OrderValidator</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     * 只检查商户规则。返回 false 时，宿主拒绝写入。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     * 返回 true 时，宿主仍要检查账期，决定提交或回滚。
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">     */</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">boolean</span> <span style="color:#a6e22e">isValid</span>(Order order);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">interface</span> <span style="color:#a6e22e">ImportListener</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">/** 宿主只在事务提交成功后通知插件。通知失败不撤销已提交的订单。 */</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">void</span> <span style="color:#a6e22e">afterCommit</span>(ImportSummary summary);
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><p>假设一家商户沿用现有的 CSV 解析器，只想把金额从分换算成元，再检查一下自家的订单号。它的插件可以这样写。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#66d9ef">public</span> <span style="color:#66d9ef">final</span> <span style="color:#66d9ef">class</span> <span style="color:#a6e22e">MerchantPlugin</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">implements</span> OrderMapper, OrderValidator {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">@Override</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span> Order <span style="color:#a6e22e">map</span>(RawOrder raw) {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">var</span> fields <span style="color:#f92672">=</span> raw.<span style="color:#a6e22e">fields</span>();
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 金额列以分为单位，例如 1250 分换算成 12.50 元。</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">var</span> cents <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> BigDecimal(fields.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;amount_cents&#34;</span>));
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> <span style="color:#66d9ef">new</span> Order(fields.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;order_no&#34;</span>), cents.<span style="color:#a6e22e">movePointLeft</span>(2),
+</span></span><span style="display:flex;"><span>                         fields.<span style="color:#a6e22e">get</span>(<span style="color:#e6db74">&#34;currency&#34;</span>));
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">@Override</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">public</span> <span style="color:#66d9ef">boolean</span> <span style="color:#a6e22e">isValid</span>(Order order) {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 订单号必须是字母 A 加三位数字，例如 A001。</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> order.<span style="color:#a6e22e">id</span>() <span style="color:#f92672">!=</span> <span style="color:#66d9ef">null</span> <span style="color:#f92672">&amp;&amp;</span> order.<span style="color:#a6e22e">id</span>().<span style="color:#a6e22e">matches</span>(<span style="color:#e6db74">&#34;A[0-9]{3}&#34;</span>);
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div><p>只看 <code>implements OrderMapper, OrderValidator</code> 就能知道，<strong>这个插件负责字段转换和写入前校验</strong>。它不用给文件解析和导入后通知各写一个空方法。</p>
+<h3 id="33-怎样管理插件">3.3 怎样管理插件？<a class="anchor" href="#33-%e6%80%8e%e6%a0%b7%e7%ae%a1%e7%90%86%e6%8f%92%e4%bb%b6">#</a></h3>
+<p>商户把上一节的 <code>MerchantPlugin</code> 打成了 <code>merchant.jar</code>。导入工具还在运行，这时把 JAR 放进 <code>plugins/</code> 目录，下一批订单就能用上它吗？</p>
+<p>假设导入工具用 Java 21 开发，在 Linux 上这样启动。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>java -cp <span style="color:#e6db74">&#39;importer.jar:plugin-api.jar:plugins/*&#39;</span> demo.Main</span></span></code></pre></div><p><strong>安装与管理。</strong> 在这个例子里，安装就是把 JAR 放进 <code>plugins/</code> 目录，升级时替换旧包，卸载时移走它。Java 启动器只在启动时把<a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html#standard-options-for-java">类路径里的 <code>plugins/*</code></a> 展开成一份 JAR 列表。要让改动生效，得重启导入工具。</p>
+<p><strong>加载与使用。</strong> 商户打包时，在 JAR 的 <code>META-INF/services/</code> 下为 <code>OrderMapper</code> 和 <code>OrderValidator</code> 分别登记了 <code>MerchantPlugin</code>。宿主启动时通过 Java SPI 遍历这两个接口的实现。在遍历过程中，<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html#timing-of-provider-discovery-heading"><code>ServiceLoader</code></a> 按需发现并实例化各个实现。</p>
+<p>假如两家商户都提供了 <code>OrderMapper</code>，这批订单该用哪个实现？这得由宿主来决定。比如，宿主可以按商户配置选出转换器和校验器，再依次调用 <code>map</code> 和 <code>isValid</code>。</p>
+<p>VS Code 和 Chrome 都内置了扩展管理器。用户可以先装好扩展，等到真正用得上它的时候，宿主再加载相应的代码。</p>
+<table>
+	<thead>
+			<tr>
+					<th>宿主</th>
+					<th>安装与管理</th>
+					<th>加载与使用</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>VS Code</td>
+					<td>从 <a href="https://code.visualstudio.com/docs/configure/extensions/extension-marketplace">Visual Studio Marketplace</a> 或本地 <code>.vsix</code> 包安装。用户可以管理自动更新，也可以只在当前工作区禁用扩展。</td>
+					<td>以官方的 <a href="https://code.visualstudio.com/api/get-started/extension-anatomy">Hello World 扩展</a>为例，VS Code 读完 <code>package.json</code> 就能在命令面板里列出这条命令。用户第一次执行它时，扩展宿主才加载代码，调用 <code>activate()</code> 注册处理函数，再执行命令。</td>
+			</tr>
+			<tr>
+					<td>Chrome</td>
+					<td>从 <a href="https://support.google.com/chrome_webstore/answer/2664769?hl=zh-Hans">Chrome 网上应用店</a> 安装，浏览器<a href="https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle">自动检查更新</a>。用户可以停用扩展，或限制它能访问哪些网站。</td>
+					<td>假设翻译扩展在 <code>manifest.json</code> 里声明了<a href="https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts#static-declarative">内容脚本和网址匹配规则</a>。打开匹配且已授权的网页时，Chrome 注入脚本。用户选中文字时，脚本再发起翻译请求。</td>
+			</tr>
+	</tbody>
+</table>
+<h3 id="34-选哪种隔离模式">3.4 选哪种隔离模式？<a class="anchor" href="#34-%e9%80%89%e5%93%aa%e7%a7%8d%e9%9a%94%e7%a6%bb%e6%a8%a1%e5%bc%8f">#</a></h3>
+<p>假设我们把导入工具部署成多家商户共用的后台服务。一份 CSV 文件算一批，同一家商户可以同时导入多批订单。每批通常要跑几分钟，插件执行满 10 分钟还没结束，宿主就得终止这一批，其他批次照常跑。</p>
+<p>这种情况下，我会选<strong>进程隔离，每批订单独占一个工作进程</strong>。</p>
+<p>为什么要细到每批？假设商户刚升级了 <code>merchant.jar</code>，新版 <code>map</code> 处理 <code>A.csv</code> 中的某一行时陷入死循环。同一家商户晚几分钟上传的 <code>B.csv</code> 却一切正常。等 A 超时，B 已经快导完了。<strong>怎么只停 A？</strong></p>
+<ol>
+<li><strong>给 A 和 B 各分一个线程。</strong> 宿主调用 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html#cancel%28boolean%29"><code>Future.cancel(true)</code></a> 可以尝试中断 A。可要是 <code>map</code> 里的循环从不检查中断标志，线程就可能一直占着 CPU。</li>
+<li><strong>给每家商户分一个进程。</strong> 这样终止进程时不会打断其他商户的任务，但 A 和 B 还在同一个 JVM 里。为了停掉 A 而终止这个进程，B 也得从头再来。</li>
+<li><strong>给每批订单分一个进程。</strong> 宿主记下批次号对应的进程。A 超时就只终止 A 的进程，B 可以继续跑完。</li>
+</ol>
+<p>假设在预期的并发量下，我们能接受每批单独启动一个 JVM 的时间和内存开销。让 A 和 B 共用一个 JVM 能省些资源，代价却是 A 一旦超时，快导完的 B 也得重跑。对这个服务来说，<strong>能单独强制终止超时的批次，比省下一个 JVM 更重要。</strong></p>
+<h2 id="4-总结">4. 总结<a class="anchor" href="#4-%e6%80%bb%e7%bb%93">#</a></h2>
+<p>设计插件系统时，可以从七个方面梳理需求。</p>
+<ul>
+<li><strong>扩展点</strong>。宿主开放哪些能力，允许插件在哪些环节介入？哪些决定可以交给插件，哪些规则必须由宿主保证？</li>
+<li><strong>插件契约</strong>。插件要实现什么接口或遵循什么协议？宿主提供哪些 API？双方用什么格式传递参数、结果和错误信息？</li>
+<li><strong>生命周期</strong>。宿主如何发现和注册插件，何时加载并初始化插件？用户如何启用、停用和卸载插件？</li>
+<li><strong>执行机制</strong>。宿主在什么条件下调用插件？调用是同步还是异步？哪些插件可以并行执行，哪些需要串行执行？串行时如何确定先后顺序？</li>
+<li><strong>依赖管理</strong>。插件之间能否相互依赖？宿主如何检查版本兼容性，遇到依赖冲突或循环依赖时怎么处理？</li>
+<li><strong>隔离与安全</strong>。插件拥有哪些权限？宿主如何限制插件占用的 CPU 和内存？一个插件卡住或崩溃时，宿主和其他插件还能正常运行吗？</li>
+<li><strong>治理与演进</strong>。如何配置、调试和监控插件？插件升级失败时怎么回滚？宿主和插件怎样才能各自发版，不必同时升级？</li>
+</ul>
+<h2 id="5-参考资料">5. 参考资料<a class="anchor" href="#5-%e5%8f%82%e8%80%83%e8%b5%84%e6%96%99">#</a></h2>
+<ul>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness/blob/9e7a0955611d0ce6ad198b8b750cbb90ee1d120b/docs/architecture.zh.md">DeepSeek Harness 架构文档（<code>9e7a095</code>）</a></li>
+<li><a href="https://code.visualstudio.com/api/advanced-topics/extension-host">Visual Studio Code 扩展文档《Extension Host》</a></li>
+<li><a href="https://github.com/prettier/prettier-vscode/blob/v11.0.0/README.md#default-formatter">Prettier for VS Code 11.0.0 的 <code>editor.defaultFormatter</code> 设置</a></li>
+<li><a href="https://git-scm.com/docs/githooks/2.54.0">Git 2.54.0 的 <code>githooks</code> 手册</a></li>
+<li><a href="https://github.com/apache/kafka/blob/3.4.0/docs/connect.html#L107-L117">Apache Kafka 3.4.0 的 Kafka Connect 转换配置 <code>transforms</code></a></li>
+<li><a href="https://github.com/debezium/debezium/blob/v2.2.1.Final/debezium-core/src/main/java/io/debezium/transforms/ExtractNewRecordState.java#L165-L188">Debezium 2.2.1.Final 的 <code>ExtractNewRecordState.apply</code></a></li>
+<li><a href="https://docs.wasmtime.dev/security.html">Bytecode Alliance 的 Wasmtime 安全文档《Security》</a></li>
+<li><a href="https://www.chromium.org/developers/design-documents/multi-process-architecture/#sandboxing-the-renderer">Chromium 多进程架构文档《Sandboxing the renderer》</a></li>
+<li><a href="https://chromium.googlesource.com/chromium/src/&#43;/main/docs/design/sandbox.md#the-broker-process">Chromium 沙箱设计文档《The broker process》</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html">Oracle Java SE 21 的 <code>java.util.ServiceLoader</code> 文档</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/specs/man/java.html">Oracle Java SE 21 的 <code>java</code> 命令与 <code>--class-path</code> 选项</a></li>
+<li><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/Future.html#cancel%28boolean%29">Oracle Java SE 21 的 <code>Future.cancel(boolean)</code> 文档</a></li>
+<li><a href="https://code.visualstudio.com/docs/configure/extensions/extension-marketplace">Visual Studio Code 文档《Extension Marketplace》</a></li>
+<li><a href="https://code.visualstudio.com/api/get-started/extension-anatomy">Visual Studio Code 扩展开发文档《Extension Anatomy》</a></li>
+<li><a href="https://support.google.com/chrome_webstore/answer/2664769?hl=zh-Hans">Google Chrome 网上应用店帮助《安装和管理扩展程序》</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/develop/concepts/extensions-update-lifecycle">Chrome Extensions 文档《The Chrome Extension update lifecycle》</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts#static-declarative">Chrome Extensions 文档《Content scripts》中的静态声明</a></li>
+</ul>
+</div>
+</article>
+
+
+<section class="comment">
+  <div id="gitalk-container"></div>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.css">
+  <script src="https://cdn.jsdelivr.net/npm/gitalk@1/dist/gitalk.min.js"></script>
+  <script>
+      const gitalk = new Gitalk({
+          clientID: '7d8c8c91ae6aff3e46e7',
+          clientSecret: '0f0f2ea4fb6eb3067955823f06286e7d88509b9f',
+          repo: 'yeqown.github.io',
+          owner: 'yeqown',
+          admin: ['yeqown'],
+          id: "plugin-design-patterns", 
+          distractionFreeMode: false 
+      });
+      (function () {
+          if (["localhost", "127.0.0.1"].indexOf(window.location.hostname) != -1) {
+              document.getElementById('gitalk-container').innerHTML = 'Gitalk comments not available by default when the website is previewed locally.';
+              return;
+          }
+          gitalk.render('gitalk-container');
+      })();
+  </script>
+</section>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+  <div>
+  
+  </div>
+  <div>
+  
+    <a href="/2026/12/09/elasticsearch-overview/" class="flex align-center">
+      <span>从一次商品调价读懂 Elasticsearch：分片复制、近实时搜索与全局排序</span>
+      <img src="/icons/forward.svg" class="book-icon" alt="Forward" />
+    </a>
+  
+  </div>
+</div>
+ 
+        
+  
+  <div class="book-comments">
+
+</div>
+  
+ 
+        
+<div class="flex align-center" style="margin-top: 1rem; gap: 10px;">
+  <span id="vercount_container_site_pv" style="display: none;">
+    访问量 <span id="vercount_value_site_pv"></span>
+  </span>
+  <span id="vercount_container_site_uv" style="display: none;">
+    访客数 <span id="vercount_value_site_uv"></span>
+  </span>
+</div>
+<script defer src="https://events.vercount.one/js"></script>
+
+        
+  
+ 
+        
+  <template id="code-copy-control">
+    <button type="button" class="code-copy" aria-label="复制代码" title="复制代码">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="8" y="8" width="12" height="13" rx="2"/>
+        <path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span role="status"></span>
+    </button>
+  </template>
+  
+    <script>(()=>{const t=document.getElementById("code-copy-control");function e(e){const t=e.cloneNode(!0);return t.querySelectorAll(".ln, .lnt, span[style*='user-select']").forEach(e=>{(e.matches(".ln, .lnt")||e.style.userSelect==="none")&&e.remove()}),t.textContent}async function n(e){if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(e);return}function t(t){t.clipboardData.setData("text/plain",e),t.preventDefault()}document.addEventListener("copy",t);try{if(!document.execCommand("copy"))throw new Error("Copy unavailable")}finally{document.removeEventListener("copy",t)}}document.querySelectorAll(".markdown pre:has(code)").forEach(s=>{let o=s.closest(".highlight");if(o&&s!==Array.from(o.querySelectorAll("pre")).pop())return;o||(o=document.createElement("div"),s.replaceWith(o),o.append(s)),o.classList.add("code-copy-block");const i=t.content.firstElementChild.cloneNode(!0),a=i.querySelector("[role=status]");o.append(i),s.addEventListener("click",()=>s.focus()),s.addEventListener("copy",t=>{t.clipboardData.setData("text/plain",window.getSelection().toString()||e(s)),t.preventDefault()});let r;i.addEventListener("click",async()=>{try{await n(e(s)),a.textContent="已复制"}catch{a.textContent="复制失败"}clearTimeout(r),r=setTimeout(()=>{a.textContent=""},1800)})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay"></label>
+    </div>
+
+    
+  
+  <aside class="book-toc">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-插件的由来">1. 插件的由来</a>
+      <ul>
+        <li><a href="#11-从硬编码到插件化">1.1 从硬编码到插件化</a></li>
+        <li><a href="#12-宿主扩展点与插件">1.2 宿主、扩展点与插件</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-插件系统的设计模式与实现机制">2. 插件系统的设计模式与实现机制</a>
+      <ul>
+        <li><a href="#21-微内核组织宿主与插件">2.1 微内核：组织宿主与插件</a></li>
+        <li><a href="#22-注册表与策略模式发现和选择插件">2.2 注册表与策略模式：发现和选择插件</a></li>
+        <li><a href="#23-hook在特定时机介入执行流程">2.3 Hook：在特定时机介入执行流程</a></li>
+        <li><a href="#24-事件订阅让多个插件响应变化">2.4 事件订阅：让多个插件响应变化</a></li>
+        <li><a href="#25-pipeline组合多个插件完成处理">2.5 Pipeline：组合多个插件完成处理</a></li>
+        <li><a href="#26-执行隔离进程线程与沙箱">2.6 执行隔离：进程、线程与沙箱</a></li>
+        <li><a href="#27-总结">2.7 总结</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-设计一个支持插件的系统要考虑哪些问题">3. 设计一个支持插件的系统，要考虑哪些问题？</a>
+      <ul>
+        <li><a href="#31-需要插件化吗">3.1 需要插件化吗？</a></li>
+        <li><a href="#32-宿主和插件怎么分工">3.2 宿主和插件怎么分工？</a></li>
+        <li><a href="#33-怎样管理插件">3.3 怎样管理插件？</a></li>
+        <li><a href="#34-选哪种隔离模式">3.4 选哪种隔离模式？</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-总结">4. 总结</a></li>
+    <li><a href="#5-参考资料">5. 参考资料</a></li>
+  </ul>
+</nav>
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </main>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

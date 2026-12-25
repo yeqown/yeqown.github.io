@@ -19,8 +19,8 @@ https://github.com/alex-shpak/hugo-book
 
 
 	<meta itemprop="name" content="Yeqown">
-	<meta itemprop="datePublished" content="2026-12-09T00:00:00+00:00">
-	<meta itemprop="dateModified" content="2026-12-09T00:00:00+00:00">
+	<meta itemprop="datePublished" content="2026-12-24T09:39:25+08:00">
+	<meta itemprop="dateModified" content="2026-12-24T09:39:25+08:00">
 
 <title>Yeqown 的工程笔记</title>
 <link rel="icon" href="/favicon.png" >
@@ -30,7 +30,7 @@ https://github.com/alex-shpak/hugo-book
 
 
   <script defer src="/fuse.min.js"></script>
-  <script defer src="/en.search.min.7356f9f88a250c13f71457e5be53e94e578ecf6356b244c8ffb55bb1942d77ef.js" integrity="sha256-c1b5&#43;IolDBP3FFflvlPpTleOz2NWskTI/7VbsZQtd&#43;8=" crossorigin="anonymous"></script>
+  <script defer src="/en.search.min.d5cc43c075eace7db1d92f3fdcb3487cd04201f4bd8f0a9585c9c2241ffab33b.js" integrity="sha256-1cxDwHXqzn2x2S8/3LNIfNBCAfS9jwqVhcnCJB/6szs=" crossorigin="anonymous"></script>
 
 
 <link rel="alternate" type="application/rss+xml" href="https://yeqown.xyz/index.xml" title="Yeqown" />
@@ -96,6 +96,49 @@ https://github.com/alex-shpak/hugo-book
       
       
   
+  
+    
+    
+    <article class="journal-entry">
+      <header class="entry-meta">
+        
+          <div class="entry-categories" role="group" aria-label="分类">
+            <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#folder"/></svg>
+            
+              
+              <a href="/categories/%E6%9E%B6%E6%9E%84/">架构</a>
+            
+          </div>
+        
+        
+        
+          <time datetime="2020-04-02">April 2, 2020</time>
+        
+      </header>
+      <h2><a href="/2020/04/02/%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81%E6%9E%B6%E6%9E%84-based-GOIM/">消息推送架构-Based-GOIM</a></h2>
+      
+        <p>GOIM 是Go实现的消息推送的分布式服务，易于扩容伸缩，使用了bilibili/discovery来支持服务发现。</p>
+      
+      <footer class="entry-footer">
+        
+          <div class="entry-tags" role="group" aria-label="标签">
+            <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#tag"/></svg>
+            
+              <a href="/tags/GOIM/">GOIM</a>
+            
+              <a href="/tags/%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81/">消息推送</a>
+            
+              <a href="/tags/%E6%9C%8D%E5%8A%A1%E5%8F%91%E7%8E%B0/">服务发现</a>
+            
+              <a href="/tags/%E5%88%86%E5%B8%83%E5%BC%8F/">分布式</a>
+            
+          </div>
+        
+        <a class="journal-read" href="/2020/04/02/%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81%E6%9E%B6%E6%9E%84-based-GOIM/" aria-label="阅读全文，消息推送架构-Based-GOIM">
+          阅读全文 <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#arrow-right"/></svg>
+        </a>
+      </footer>
+    </article>
   
     
     
@@ -475,49 +518,6 @@ https://github.com/alex-shpak/hugo-book
           </div>
         
         <a class="journal-read" href="/2019/09/21/TCP%E6%8B%86%E5%8C%85%E7%B2%98%E5%8C%85/" aria-label="阅读全文，TCP拆包与粘包：从字节流特性到应用层协议设计">
-          阅读全文 <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#arrow-right"/></svg>
-        </a>
-      </footer>
-    </article>
-  
-    
-    
-    <article class="journal-entry">
-      <header class="entry-meta">
-        
-          <div class="entry-categories" role="group" aria-label="分类">
-            <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#folder"/></svg>
-            
-              
-              <a href="/categories/%E7%AE%97%E6%B3%95%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">算法与数据结构</a>
-            
-          </div>
-        
-        
-        
-          <time datetime="2019-09-19">September 19, 2019</time>
-        
-      </header>
-      <h2><a href="/2019/09/19/%E5%88%9D%E8%AF%86Ring-Buffer/">初识Ring Buffer</a></h2>
-      
-        <p>当一条网络消息分多次到达时，服务器需要暂存已经收到的部分。用 Go 实现环形缓冲区，跟踪读写位置如何沿数组循环移动，以及后续读取如何取走已缓存的数据。</p>
-      
-      <footer class="entry-footer">
-        
-          <div class="entry-tags" role="group" aria-label="标签">
-            <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#tag"/></svg>
-            
-              <a href="/tags/Ring-Buffer/">Ring Buffer</a>
-            
-              <a href="/tags/%E7%BC%93%E5%AD%98/">缓存</a>
-            
-              <a href="/tags/Golang/">Golang</a>
-            
-              <a href="/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/">数据结构</a>
-            
-          </div>
-        
-        <a class="journal-read" href="/2019/09/19/%E5%88%9D%E8%AF%86Ring-Buffer/" aria-label="阅读全文，初识Ring Buffer">
           阅读全文 <svg aria-hidden="true"><use href="/journal-icons.99ad9d28fb1dbfc495b764ba9d8c23f3d914abda477398b264f6ffcb4f2e0f82.svg#arrow-right"/></svg>
         </a>
       </footer>

@@ -1,0 +1,2721 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {
+    "viewBackgroundColor": "#FFFFFF",
+    "gridSize": null,
+    "exportBackground": true,
+    "exportPadding": 0,
+    "exportWithDarkMode": false
+  },
+  "files": {},
+  "elements": [
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 810,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-canvas",
+      "version": 1,
+      "seed": 1439350444,
+      "versionNonce": 1996367037,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": true,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": []
+    },
+    {
+      "id": "deepseek-harness-runtime",
+      "type": "rectangle",
+      "x": 96,
+      "y": 64,
+      "width": 1248,
+      "height": 680,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#F8FAFC",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "dashed",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 433729084,
+      "version": 1,
+      "versionNonce": 2008084979,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 23
+      },
+      "customData": {
+        "libraryItem": "boundary-region",
+        "sourceElement": "boundary-region-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 138,
+      "y": 94.725,
+      "width": 59.66,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-dsh",
+      "version": 1,
+      "seed": 1136869948,
+      "versionNonce": 867436185,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "dsh",
+      "originalText": "dsh",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "deepseek-harness-loop-1",
+      "type": "line",
+      "x": 187.98,
+      "y": 254.14,
+      "width": 178.88,
+      "height": 170.28,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#C2D5FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-loop",
+        "deepseek-harness-agent"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1669564794,
+      "version": 1,
+      "versionNonce": 421647714,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-puzzle"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          55.9,
+          0
+        ],
+        [
+          56.073,
+          -0.173
+        ],
+        [
+          53.078,
+          -3.822
+        ],
+        [
+          50.853,
+          -7.985
+        ],
+        [
+          49.483,
+          -12.502
+        ],
+        [
+          49.02,
+          -17.2
+        ],
+        [
+          49.483,
+          -21.898
+        ],
+        [
+          50.853,
+          -26.415
+        ],
+        [
+          53.078,
+          -30.578
+        ],
+        [
+          56.073,
+          -34.227
+        ],
+        [
+          59.722,
+          -37.222
+        ],
+        [
+          63.885,
+          -39.447
+        ],
+        [
+          68.402,
+          -40.817
+        ],
+        [
+          73.1,
+          -41.28
+        ],
+        [
+          77.798,
+          -40.817
+        ],
+        [
+          82.315,
+          -39.447
+        ],
+        [
+          86.478,
+          -37.222
+        ],
+        [
+          90.127,
+          -34.227
+        ],
+        [
+          93.122,
+          -30.578
+        ],
+        [
+          95.347,
+          -26.415
+        ],
+        [
+          96.717,
+          -21.898
+        ],
+        [
+          97.18,
+          -17.2
+        ],
+        [
+          96.717,
+          -12.502
+        ],
+        [
+          95.347,
+          -7.985
+        ],
+        [
+          93.122,
+          -3.822
+        ],
+        [
+          90.127,
+          -0.173
+        ],
+        [
+          90.3,
+          0
+        ],
+        [
+          138.46,
+          0
+        ],
+        [
+          138.46,
+          48.16
+        ],
+        [
+          138.287,
+          48.333
+        ],
+        [
+          134.467,
+          45.225
+        ],
+        [
+          130.094,
+          42.959
+        ],
+        [
+          125.351,
+          41.63
+        ],
+        [
+          120.438,
+          41.294
+        ],
+        [
+          115.559,
+          41.965
+        ],
+        [
+          110.918,
+          43.614
+        ],
+        [
+          106.71,
+          46.173
+        ],
+        [
+          103.111,
+          49.534
+        ],
+        [
+          100.271,
+          53.558
+        ],
+        [
+          98.308,
+          58.076
+        ],
+        [
+          97.306,
+          62.898
+        ],
+        [
+          97.306,
+          67.822
+        ],
+        [
+          98.308,
+          72.644
+        ],
+        [
+          100.271,
+          77.162
+        ],
+        [
+          103.111,
+          81.186
+        ],
+        [
+          106.71,
+          84.547
+        ],
+        [
+          110.918,
+          87.106
+        ],
+        [
+          115.559,
+          88.755
+        ],
+        [
+          120.438,
+          89.426
+        ],
+        [
+          125.351,
+          89.09
+        ],
+        [
+          130.094,
+          87.761
+        ],
+        [
+          134.467,
+          85.495
+        ],
+        [
+          138.287,
+          82.387
+        ],
+        [
+          138.46,
+          82.56
+        ],
+        [
+          138.46,
+          129
+        ],
+        [
+          0,
+          129
+        ],
+        [
+          0,
+          83.42
+        ],
+        [
+          0.687,
+          82.387
+        ],
+        [
+          -2.962,
+          85.382
+        ],
+        [
+          -7.125,
+          87.607
+        ],
+        [
+          -11.642,
+          88.977
+        ],
+        [
+          -16.34,
+          89.44
+        ],
+        [
+          -21.038,
+          88.977
+        ],
+        [
+          -25.555,
+          87.607
+        ],
+        [
+          -29.718,
+          85.382
+        ],
+        [
+          -33.367,
+          82.387
+        ],
+        [
+          -36.362,
+          78.738
+        ],
+        [
+          -38.587,
+          74.575
+        ],
+        [
+          -39.957,
+          70.058
+        ],
+        [
+          -40.42,
+          65.36
+        ],
+        [
+          -39.957,
+          60.662
+        ],
+        [
+          -38.587,
+          56.145
+        ],
+        [
+          -36.362,
+          51.982
+        ],
+        [
+          -33.367,
+          48.333
+        ],
+        [
+          -29.718,
+          45.338
+        ],
+        [
+          -25.555,
+          43.113
+        ],
+        [
+          -21.038,
+          41.743
+        ],
+        [
+          -16.34,
+          41.28
+        ],
+        [
+          -11.642,
+          41.743
+        ],
+        [
+          -7.125,
+          43.113
+        ],
+        [
+          -2.962,
+          45.338
+        ],
+        [
+          0.687,
+          48.333
+        ],
+        [
+          0,
+          48.16
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "line",
+      "x": 205.186,
+      "y": 304.631,
+      "width": 63.656,
+      "height": 25.2,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "deepseek-harness-loop-arc-0",
+      "version": 1,
+      "seed": 1472757575,
+      "versionNonce": 655851198,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-agent"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1.37,
+          -2.631
+        ],
+        [
+          2.963,
+          -5.133
+        ],
+        [
+          4.769,
+          -7.486
+        ],
+        [
+          6.773,
+          -9.673
+        ],
+        [
+          8.96,
+          -11.676
+        ],
+        [
+          11.313,
+          -13.482
+        ],
+        [
+          13.814,
+          -15.076
+        ],
+        [
+          16.445,
+          -16.445
+        ],
+        [
+          19.186,
+          -17.581
+        ],
+        [
+          22.015,
+          -18.472
+        ],
+        [
+          24.91,
+          -19.114
+        ],
+        [
+          27.851,
+          -19.502
+        ],
+        [
+          30.814,
+          -19.631
+        ],
+        [
+          33.778,
+          -19.502
+        ],
+        [
+          36.719,
+          -19.114
+        ],
+        [
+          39.614,
+          -18.472
+        ],
+        [
+          42.443,
+          -17.581
+        ],
+        [
+          45.183,
+          -16.445
+        ],
+        [
+          47.814,
+          -15.076
+        ],
+        [
+          50.316,
+          -13.482
+        ],
+        [
+          52.669,
+          -11.676
+        ],
+        [
+          54.856,
+          -9.673
+        ],
+        [
+          56.86,
+          -7.486
+        ],
+        [
+          58.666,
+          -5.133
+        ],
+        [
+          60.259,
+          -2.631
+        ],
+        [
+          61.629,
+          0
+        ],
+        [
+          62.764,
+          2.74
+        ],
+        [
+          63.656,
+          5.569
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "x": 254.841,
+      "y": 306.2,
+      "width": 20,
+      "height": 16,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "deepseek-harness-loop-tip-0",
+      "version": 1,
+      "seed": 1722853890,
+      "versionNonce": 1554043613,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-agent"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          20,
+          -7
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "x": 266.814,
+      "y": 333.369,
+      "width": 63.656,
+      "height": 25.2,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "deepseek-harness-loop-arc-1",
+      "version": 1,
+      "seed": 550457297,
+      "versionNonce": 651498633,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-agent"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -1.37,
+          2.631
+        ],
+        [
+          -2.963,
+          5.133
+        ],
+        [
+          -4.769,
+          7.486
+        ],
+        [
+          -6.773,
+          9.673
+        ],
+        [
+          -8.96,
+          11.676
+        ],
+        [
+          -11.313,
+          13.482
+        ],
+        [
+          -13.814,
+          15.076
+        ],
+        [
+          -16.445,
+          16.445
+        ],
+        [
+          -19.186,
+          17.581
+        ],
+        [
+          -22.015,
+          18.472
+        ],
+        [
+          -24.91,
+          19.114
+        ],
+        [
+          -27.851,
+          19.502
+        ],
+        [
+          -30.814,
+          19.631
+        ],
+        [
+          -33.778,
+          19.502
+        ],
+        [
+          -36.719,
+          19.114
+        ],
+        [
+          -39.614,
+          18.472
+        ],
+        [
+          -42.443,
+          17.581
+        ],
+        [
+          -45.183,
+          16.445
+        ],
+        [
+          -47.814,
+          15.076
+        ],
+        [
+          -50.316,
+          13.482
+        ],
+        [
+          -52.669,
+          11.676
+        ],
+        [
+          -54.856,
+          9.673
+        ],
+        [
+          -56.86,
+          7.486
+        ],
+        [
+          -58.666,
+          5.133
+        ],
+        [
+          -60.259,
+          2.631
+        ],
+        [
+          -61.629,
+          0
+        ],
+        [
+          -62.764,
+          -2.74
+        ],
+        [
+          -63.656,
+          -5.569
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "x": 217.159,
+      "y": 331.8,
+      "width": 20,
+      "height": 16,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "deepseek-harness-loop-tip-1",
+      "version": 1,
+      "seed": 297245332,
+      "versionNonce": 1566750954,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-agent"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -14,
+          -9
+        ],
+        [
+          -20,
+          7
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "x": 148.535,
+      "y": 414.725,
+      "width": 176.93,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-agent-name",
+      "version": 1,
+      "seed": 2071894004,
+      "versionNonce": 1177437497,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-agent"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "Agent loop",
+      "originalText": "Agent loop",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "deepseek-harness-tools",
+      "type": "rectangle",
+      "x": 564,
+      "y": 186,
+      "width": 312,
+      "height": 285,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF0FF",
+      "fillStyle": "solid",
+      "strokeWidth": 6,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1440540018,
+      "version": 1,
+      "versionNonce": 368854086,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-tools"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 22
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-tools-service-1",
+      "type": "line",
+      "x": 604.488,
+      "y": 232.753,
+      "width": 78.499,
+      "height": 74.725,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#C2D5FF",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-tools-service",
+        "deepseek-harness-tools"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 109928056,
+      "version": 1,
+      "versionNonce": 866129305,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "icon-plugin",
+        "libraryElement": "icon-plugin-puzzle"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          24.531,
+          0
+        ],
+        [
+          24.606,
+          -0.075
+        ],
+        [
+          23.293,
+          -1.677
+        ],
+        [
+          22.317,
+          -3.504
+        ],
+        [
+          21.715,
+          -5.487
+        ],
+        [
+          21.512,
+          -7.548
+        ],
+        [
+          21.715,
+          -9.609
+        ],
+        [
+          22.317,
+          -11.592
+        ],
+        [
+          23.293,
+          -13.419
+        ],
+        [
+          24.606,
+          -15.021
+        ],
+        [
+          26.208,
+          -16.334
+        ],
+        [
+          28.035,
+          -17.31
+        ],
+        [
+          30.018,
+          -17.912
+        ],
+        [
+          32.079,
+          -18.115
+        ],
+        [
+          34.14,
+          -17.912
+        ],
+        [
+          36.123,
+          -17.31
+        ],
+        [
+          37.95,
+          -16.334
+        ],
+        [
+          39.552,
+          -15.021
+        ],
+        [
+          40.865,
+          -13.419
+        ],
+        [
+          41.841,
+          -11.592
+        ],
+        [
+          42.443,
+          -9.609
+        ],
+        [
+          42.646,
+          -7.548
+        ],
+        [
+          42.443,
+          -5.487
+        ],
+        [
+          41.841,
+          -3.504
+        ],
+        [
+          40.865,
+          -1.677
+        ],
+        [
+          39.552,
+          -0.075
+        ],
+        [
+          39.627,
+          0
+        ],
+        [
+          60.761,
+          0
+        ],
+        [
+          60.761,
+          21.134
+        ],
+        [
+          60.686,
+          21.21
+        ],
+        [
+          59.009,
+          19.846
+        ],
+        [
+          57.09,
+          18.852
+        ],
+        [
+          55.009,
+          18.269
+        ],
+        [
+          52.852,
+          18.121
+        ],
+        [
+          50.711,
+          18.416
+        ],
+        [
+          48.675,
+          19.139
+        ],
+        [
+          46.828,
+          20.262
+        ],
+        [
+          45.249,
+          21.737
+        ],
+        [
+          44.003,
+          23.503
+        ],
+        [
+          43.141,
+          25.486
+        ],
+        [
+          42.701,
+          27.602
+        ],
+        [
+          42.701,
+          29.763
+        ],
+        [
+          43.141,
+          31.879
+        ],
+        [
+          44.003,
+          33.862
+        ],
+        [
+          45.249,
+          35.628
+        ],
+        [
+          46.828,
+          37.102
+        ],
+        [
+          48.675,
+          38.226
+        ],
+        [
+          50.711,
+          38.949
+        ],
+        [
+          52.852,
+          39.243
+        ],
+        [
+          55.009,
+          39.096
+        ],
+        [
+          57.09,
+          38.513
+        ],
+        [
+          59.009,
+          37.519
+        ],
+        [
+          60.686,
+          36.155
+        ],
+        [
+          60.761,
+          36.23
+        ],
+        [
+          60.761,
+          56.61
+        ],
+        [
+          0,
+          56.61
+        ],
+        [
+          0,
+          36.608
+        ],
+        [
+          0.302,
+          36.155
+        ],
+        [
+          -1.299,
+          37.469
+        ],
+        [
+          -3.126,
+          38.445
+        ],
+        [
+          -5.109,
+          39.047
+        ],
+        [
+          -7.171,
+          39.25
+        ],
+        [
+          -9.232,
+          39.047
+        ],
+        [
+          -11.215,
+          38.445
+        ],
+        [
+          -13.042,
+          37.469
+        ],
+        [
+          -14.643,
+          36.155
+        ],
+        [
+          -15.957,
+          34.554
+        ],
+        [
+          -16.933,
+          32.727
+        ],
+        [
+          -17.535,
+          30.744
+        ],
+        [
+          -17.738,
+          28.682
+        ],
+        [
+          -17.535,
+          26.621
+        ],
+        [
+          -16.933,
+          24.638
+        ],
+        [
+          -15.957,
+          22.811
+        ],
+        [
+          -14.643,
+          21.21
+        ],
+        [
+          -13.042,
+          19.896
+        ],
+        [
+          -11.215,
+          18.92
+        ],
+        [
+          -9.232,
+          18.318
+        ],
+        [
+          -7.171,
+          18.115
+        ],
+        [
+          -5.109,
+          18.318
+        ],
+        [
+          -3.126,
+          18.92
+        ],
+        [
+          -1.299,
+          19.896
+        ],
+        [
+          0.302,
+          21.21
+        ],
+        [
+          0,
+          21.134
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "x": 691.93,
+      "y": 230.725,
+      "width": 150.14,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-tools-name",
+      "version": 1,
+      "seed": 444285465,
+      "versionNonce": 1531416518,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-tools"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "dsh-tools",
+      "originalText": "dsh-tools",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "type": "rectangle",
+      "x": 593,
+      "y": 328,
+      "width": 254,
+      "height": 101,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "#FFFFFF",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roundness": {
+        "type": 3,
+        "value": 14
+      },
+      "fillStyle": "solid",
+      "id": "deepseek-harness-entry",
+      "version": 1,
+      "seed": 336045685,
+      "versionNonce": 896009072,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-tools"
+      ]
+    },
+    {
+      "type": "text",
+      "x": 652.87,
+      "y": 357.875,
+      "width": 134.26,
+      "height": 40.25,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-tool-id",
+      "version": 1,
+      "seed": 343063733,
+      "versionNonce": 66071857,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-tools"
+      ],
+      "fontFamily": 2,
+      "fontSize": 35,
+      "text": "read_file",
+      "originalText": "read_file",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 32
+    },
+    {
+      "id": "deepseek-harness-file-plugin-1",
+      "type": "line",
+      "x": 1145.98,
+      "y": 254.14,
+      "width": 178.88,
+      "height": 170.28,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#D7C8FA",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-file-plugin",
+        "deepseek-harness-file"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 2131691855,
+      "version": 1,
+      "versionNonce": 1453885560,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-puzzle"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          55.9,
+          0
+        ],
+        [
+          56.073,
+          -0.173
+        ],
+        [
+          53.078,
+          -3.822
+        ],
+        [
+          50.853,
+          -7.985
+        ],
+        [
+          49.483,
+          -12.502
+        ],
+        [
+          49.02,
+          -17.2
+        ],
+        [
+          49.483,
+          -21.898
+        ],
+        [
+          50.853,
+          -26.415
+        ],
+        [
+          53.078,
+          -30.578
+        ],
+        [
+          56.073,
+          -34.227
+        ],
+        [
+          59.722,
+          -37.222
+        ],
+        [
+          63.885,
+          -39.447
+        ],
+        [
+          68.402,
+          -40.817
+        ],
+        [
+          73.1,
+          -41.28
+        ],
+        [
+          77.798,
+          -40.817
+        ],
+        [
+          82.315,
+          -39.447
+        ],
+        [
+          86.478,
+          -37.222
+        ],
+        [
+          90.127,
+          -34.227
+        ],
+        [
+          93.122,
+          -30.578
+        ],
+        [
+          95.347,
+          -26.415
+        ],
+        [
+          96.717,
+          -21.898
+        ],
+        [
+          97.18,
+          -17.2
+        ],
+        [
+          96.717,
+          -12.502
+        ],
+        [
+          95.347,
+          -7.985
+        ],
+        [
+          93.122,
+          -3.822
+        ],
+        [
+          90.127,
+          -0.173
+        ],
+        [
+          90.3,
+          0
+        ],
+        [
+          138.46,
+          0
+        ],
+        [
+          138.46,
+          48.16
+        ],
+        [
+          138.287,
+          48.333
+        ],
+        [
+          134.467,
+          45.225
+        ],
+        [
+          130.094,
+          42.959
+        ],
+        [
+          125.351,
+          41.63
+        ],
+        [
+          120.438,
+          41.294
+        ],
+        [
+          115.559,
+          41.965
+        ],
+        [
+          110.918,
+          43.614
+        ],
+        [
+          106.71,
+          46.173
+        ],
+        [
+          103.111,
+          49.534
+        ],
+        [
+          100.271,
+          53.558
+        ],
+        [
+          98.308,
+          58.076
+        ],
+        [
+          97.306,
+          62.898
+        ],
+        [
+          97.306,
+          67.822
+        ],
+        [
+          98.308,
+          72.644
+        ],
+        [
+          100.271,
+          77.162
+        ],
+        [
+          103.111,
+          81.186
+        ],
+        [
+          106.71,
+          84.547
+        ],
+        [
+          110.918,
+          87.106
+        ],
+        [
+          115.559,
+          88.755
+        ],
+        [
+          120.438,
+          89.426
+        ],
+        [
+          125.351,
+          89.09
+        ],
+        [
+          130.094,
+          87.761
+        ],
+        [
+          134.467,
+          85.495
+        ],
+        [
+          138.287,
+          82.387
+        ],
+        [
+          138.46,
+          82.56
+        ],
+        [
+          138.46,
+          129
+        ],
+        [
+          0,
+          129
+        ],
+        [
+          0,
+          83.42
+        ],
+        [
+          0.687,
+          82.387
+        ],
+        [
+          -2.962,
+          85.382
+        ],
+        [
+          -7.125,
+          87.607
+        ],
+        [
+          -11.642,
+          88.977
+        ],
+        [
+          -16.34,
+          89.44
+        ],
+        [
+          -21.038,
+          88.977
+        ],
+        [
+          -25.555,
+          87.607
+        ],
+        [
+          -29.718,
+          85.382
+        ],
+        [
+          -33.367,
+          82.387
+        ],
+        [
+          -36.362,
+          78.738
+        ],
+        [
+          -38.587,
+          74.575
+        ],
+        [
+          -39.957,
+          70.058
+        ],
+        [
+          -40.42,
+          65.36
+        ],
+        [
+          -39.957,
+          60.662
+        ],
+        [
+          -38.587,
+          56.145
+        ],
+        [
+          -36.362,
+          51.982
+        ],
+        [
+          -33.367,
+          48.333
+        ],
+        [
+          -29.718,
+          45.338
+        ],
+        [
+          -25.555,
+          43.113
+        ],
+        [
+          -21.038,
+          41.743
+        ],
+        [
+          -16.34,
+          41.28
+        ],
+        [
+          -11.642,
+          41.743
+        ],
+        [
+          -7.125,
+          43.113
+        ],
+        [
+          -2.962,
+          45.338
+        ],
+        [
+          0.687,
+          48.333
+        ],
+        [
+          0,
+          48.16
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "deepseek-harness-file-plugin-2",
+      "type": "line",
+      "x": 1191.56,
+      "y": 302.3,
+      "width": 16.34,
+      "height": 32.68,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5.16,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-file-plugin",
+        "deepseek-harness-file"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1711692021,
+      "version": 1,
+      "versionNonce": 1424897569,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-left"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -16.34,
+          16.34
+        ],
+        [
+          0,
+          32.68
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "deepseek-harness-file-plugin-3",
+      "type": "line",
+      "x": 1209.62,
+      "y": 302.3,
+      "width": 16.34,
+      "height": 32.68,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5.16,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-file-plugin",
+        "deepseek-harness-file"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 285304931,
+      "version": 1,
+      "versionNonce": 1428970518,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-right"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          16.34,
+          16.34
+        ],
+        [
+          0,
+          32.68
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "x": 1110.675,
+      "y": 414.725,
+      "width": 168.65,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-file-name",
+      "version": 1,
+      "seed": 1050014109,
+      "versionNonce": 1455461457,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-file"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "File plugin",
+      "originalText": "File plugin",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "deepseek-harness-register",
+      "type": "arrow",
+      "x": 1134,
+      "y": 275,
+      "width": 248,
+      "height": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 932046853,
+      "version": 1,
+      "versionNonce": 187938203,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -248,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-sync",
+        "sourceElement": "flow-sync-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-register-step-1",
+      "type": "ellipse",
+      "x": 915.8,
+      "y": 201.8,
+      "width": 46.4,
+      "height": 46.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 2061713342,
+      "version": 1,
+      "versionNonce": 347457777,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-register-step",
+        "deepseek-harness-register-step-step"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-circle",
+        "libraryElement": "annotation-step-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-register-step-2",
+      "type": "text",
+      "x": 930.655,
+      "y": 207.75,
+      "width": 16.69,
+      "height": 34.5,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-register-step",
+        "deepseek-harness-register-step-step"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1676307972,
+      "version": 1,
+      "versionNonce": 385054376,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-number",
+        "libraryElement": "annotation-step-number"
+      },
+      "fontFamily": 2,
+      "fontSize": 30,
+      "text": "1",
+      "originalText": "1",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "baseline": 27,
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "x": 975,
+      "y": 207.175,
+      "width": 103.37,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-register-step-label",
+      "version": 1,
+      "seed": 253872630,
+      "versionNonce": 2026581783,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-register-step-step"
+      ],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "register",
+      "originalText": "register",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "deepseek-harness-dispatch",
+      "type": "arrow",
+      "x": 294,
+      "y": 320,
+      "width": 260,
+      "height": 0,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1852231243,
+      "version": 1,
+      "versionNonce": 935627526,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          260,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-dispatch-step-1",
+      "type": "ellipse",
+      "x": 343.8,
+      "y": 244.8,
+      "width": 46.4,
+      "height": 46.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 997906284,
+      "version": 1,
+      "versionNonce": 157992127,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-dispatch-step",
+        "deepseek-harness-dispatch-step-step"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-circle",
+        "libraryElement": "annotation-step-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-dispatch-step-2",
+      "type": "text",
+      "x": 358.655,
+      "y": 250.75,
+      "width": 16.69,
+      "height": 34.5,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-dispatch-step",
+        "deepseek-harness-dispatch-step-step"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 577996502,
+      "version": 1,
+      "versionNonce": 187464422,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-number",
+        "libraryElement": "annotation-step-number"
+      },
+      "fontFamily": 2,
+      "fontSize": 30,
+      "text": "2",
+      "originalText": "2",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "baseline": 27,
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "x": 403,
+      "y": 250.175,
+      "width": 115.47,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-dispatch-step-label",
+      "version": 1,
+      "seed": 1752038025,
+      "versionNonce": 1874611316,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-dispatch-step-step"
+      ],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "dispatch",
+      "originalText": "dispatch",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "deepseek-harness-execute",
+      "type": "arrow",
+      "x": 886,
+      "y": 372,
+      "width": 248,
+      "height": 0,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 857682585,
+      "version": 1,
+      "versionNonce": 818008021,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          248,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-execute-step-1",
+      "type": "ellipse",
+      "x": 915.8,
+      "y": 297.8,
+      "width": 46.4,
+      "height": 46.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 684935587,
+      "version": 1,
+      "versionNonce": 1388258004,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-execute-step",
+        "deepseek-harness-execute-step-step"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-circle",
+        "libraryElement": "annotation-step-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-execute-step-2",
+      "type": "text",
+      "x": 930.655,
+      "y": 303.75,
+      "width": 16.69,
+      "height": 34.5,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-execute-step",
+        "deepseek-harness-execute-step-step"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 836376601,
+      "version": 1,
+      "versionNonce": 1358535821,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-number",
+        "libraryElement": "annotation-step-number"
+      },
+      "fontFamily": 2,
+      "fontSize": 30,
+      "text": "3",
+      "originalText": "3",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "baseline": 27,
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "x": 975,
+      "y": 303.175,
+      "width": 108.58,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-execute-step-label",
+      "version": 1,
+      "seed": 655185021,
+      "versionNonce": 771893570,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-execute-step-step"
+      ],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "execute",
+      "originalText": "execute",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    },
+    {
+      "id": "deepseek-harness-cordis",
+      "type": "rectangle",
+      "x": 144,
+      "y": 605,
+      "width": 1152,
+      "height": 97,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF0FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 659428860,
+      "version": 1,
+      "versionNonce": 222392589,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-cordis"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 17
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 663.65,
+      "y": 630.575,
+      "width": 112.7,
+      "height": 44.85,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-cordis-name",
+      "version": 1,
+      "seed": 1901407655,
+      "versionNonce": 2081168151,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-cordis"
+      ],
+      "fontFamily": 2,
+      "fontSize": 39,
+      "text": "Cordis",
+      "originalText": "Cordis",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 35
+    },
+    {
+      "id": "deepseek-harness-release",
+      "type": "arrow",
+      "x": 720,
+      "y": 595,
+      "width": 0,
+      "height": 112,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1379606874,
+      "version": 1,
+      "versionNonce": 1420323746,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          -112
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-sync",
+        "sourceElement": "flow-sync-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-unload-step-1",
+      "type": "ellipse",
+      "x": 748.8,
+      "y": 514.8,
+      "width": 46.4,
+      "height": 46.4,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 438580383,
+      "version": 1,
+      "versionNonce": 267969629,
+      "isDeleted": false,
+      "groupIds": [
+        "deepseek-harness-unload-step",
+        "deepseek-harness-unload-step-step"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-circle",
+        "libraryElement": "annotation-step-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "deepseek-harness-unload-step-2",
+      "type": "text",
+      "x": 763.655,
+      "y": 520.75,
+      "width": 16.69,
+      "height": 34.5,
+      "angle": 0,
+      "strokeColor": "#FFFFFF",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "deepseek-harness-unload-step",
+        "deepseek-harness-unload-step-step"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 53306661,
+      "version": 1,
+      "versionNonce": 230578692,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "annotation-step",
+        "sourceElement": "annotation-step-number",
+        "libraryElement": "annotation-step-number"
+      },
+      "fontFamily": 2,
+      "fontSize": 30,
+      "text": "4",
+      "originalText": "4",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "baseline": 27,
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true
+    },
+    {
+      "type": "text",
+      "x": 808,
+      "y": 520.175,
+      "width": 282.65,
+      "height": 35.65,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "deepseek-harness-unload-step-label",
+      "version": 1,
+      "seed": 1061899709,
+      "versionNonce": 26463882,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "deepseek-harness-unload-step-step"
+      ],
+      "fontFamily": 2,
+      "fontSize": 31,
+      "text": "unregister on unload",
+      "originalText": "unregister on unload",
+      "textAlign": "left",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 28
+    }
+  ]
+}

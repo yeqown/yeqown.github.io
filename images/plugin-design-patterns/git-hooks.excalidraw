@@ -1,0 +1,2373 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "https://excalidraw.com",
+  "appState": {
+    "viewBackgroundColor": "#FFFFFF",
+    "gridSize": null,
+    "exportBackground": true,
+    "exportPadding": 0,
+    "exportWithDarkMode": false
+  },
+  "files": {},
+  "elements": [
+    {
+      "type": "rectangle",
+      "x": 0,
+      "y": 0,
+      "width": 1440,
+      "height": 810,
+      "strokeColor": "transparent",
+      "backgroundColor": "#FFFFFF",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-canvas",
+      "version": 1,
+      "seed": 278806758,
+      "versionNonce": 644684157,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": true,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": []
+    },
+    {
+      "id": "git-hooks-terminal-1",
+      "type": "rectangle",
+      "x": 99.36,
+      "y": 312.28,
+      "width": 179.28,
+      "height": 139.44,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#FFFFFF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 752121484,
+      "version": 1,
+      "versionNonce": 1992635267,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-terminal",
+        "git-hooks-command"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 11.62
+      },
+      "customData": {
+        "libraryItem": "component-browser",
+        "sourceElement": "flat-browser-window",
+        "libraryElement": "component-browser-window"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-terminal-2",
+      "type": "line",
+      "x": 99.36,
+      "y": 346.31,
+      "width": 179.28,
+      "height": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 903685942,
+      "version": 1,
+      "versionNonce": 1954778586,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-terminal",
+        "git-hooks-command"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          179.28,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "customData": {
+        "libraryItem": "component-browser",
+        "sourceElement": "flat-browser-divider",
+        "libraryElement": "component-browser-divider"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-terminal-3",
+      "type": "ellipse",
+      "x": 112.142,
+      "y": 325.062,
+      "width": 7.636,
+      "height": 7.636,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "#4E7CF6",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1121589152,
+      "version": 1,
+      "versionNonce": 1967253485,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-terminal",
+        "git-hooks-command"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-browser",
+        "sourceElement": "flat-browser-control-one",
+        "libraryElement": "component-browser-button0"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-terminal-4",
+      "type": "ellipse",
+      "x": 127.082,
+      "y": 325.062,
+      "width": 7.636,
+      "height": 7.636,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#1F2937",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1555988995,
+      "version": 1,
+      "versionNonce": 1880027496,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-terminal",
+        "git-hooks-command"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-browser",
+        "sourceElement": "flat-browser-control-two",
+        "libraryElement": "component-browser-button1"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-terminal-5",
+      "type": "ellipse",
+      "x": 142.022,
+      "y": 325.062,
+      "width": 7.636,
+      "height": 7.636,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#1F2937",
+      "fillStyle": "solid",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 733590165,
+      "version": 1,
+      "versionNonce": 1909234527,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-terminal",
+        "git-hooks-command"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-browser",
+        "sourceElement": "flat-browser-control-two",
+        "libraryElement": "component-browser-button2"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "line",
+      "x": 140,
+      "y": 377,
+      "width": 25,
+      "height": 44,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "git-hooks-prompt",
+      "version": 1,
+      "seed": 1475231942,
+      "versionNonce": 870972079,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-command"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          25,
+          22
+        ],
+        [
+          0,
+          44
+        ]
+      ]
+    },
+    {
+      "type": "line",
+      "x": 180,
+      "y": 421,
+      "width": 38,
+      "height": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 8,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "id": "git-hooks-cursor",
+      "version": 1,
+      "seed": 1887323760,
+      "versionNonce": 1746268468,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-command"
+      ],
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          38,
+          0
+        ]
+      ]
+    },
+    {
+      "type": "text",
+      "x": 104.71,
+      "y": 496.725,
+      "width": 168.58,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-command-text",
+      "version": 1,
+      "seed": 679886999,
+      "versionNonce": 273246674,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-command"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "git commit",
+      "originalText": "git commit",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "git-hooks-run",
+      "type": "arrow",
+      "x": 291,
+      "y": 382,
+      "width": 76,
+      "height": 0,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 267888412,
+      "version": 1,
+      "versionNonce": 1984985336,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          76,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-first-hook-1",
+      "type": "line",
+      "x": 417.26,
+      "y": 340.18,
+      "width": 170.56,
+      "height": 162.36,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#C2D5FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-first-hook",
+        "git-hooks-pre"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 847430689,
+      "version": 1,
+      "versionNonce": 1208204753,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-puzzle"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          53.3,
+          0
+        ],
+        [
+          53.465,
+          -0.165
+        ],
+        [
+          50.61,
+          -3.644
+        ],
+        [
+          48.487,
+          -7.614
+        ],
+        [
+          47.181,
+          -11.92
+        ],
+        [
+          46.74,
+          -16.4
+        ],
+        [
+          47.181,
+          -20.88
+        ],
+        [
+          48.487,
+          -25.186
+        ],
+        [
+          50.61,
+          -29.156
+        ],
+        [
+          53.465,
+          -32.635
+        ],
+        [
+          56.944,
+          -35.49
+        ],
+        [
+          60.914,
+          -37.613
+        ],
+        [
+          65.22,
+          -38.919
+        ],
+        [
+          69.7,
+          -39.36
+        ],
+        [
+          74.18,
+          -38.919
+        ],
+        [
+          78.486,
+          -37.613
+        ],
+        [
+          82.456,
+          -35.49
+        ],
+        [
+          85.935,
+          -32.635
+        ],
+        [
+          88.79,
+          -29.156
+        ],
+        [
+          90.913,
+          -25.186
+        ],
+        [
+          92.219,
+          -20.88
+        ],
+        [
+          92.66,
+          -16.4
+        ],
+        [
+          92.219,
+          -11.92
+        ],
+        [
+          90.913,
+          -7.614
+        ],
+        [
+          88.79,
+          -3.644
+        ],
+        [
+          85.935,
+          -0.165
+        ],
+        [
+          86.1,
+          0
+        ],
+        [
+          132.02,
+          0
+        ],
+        [
+          132.02,
+          45.92
+        ],
+        [
+          131.855,
+          46.085
+        ],
+        [
+          128.213,
+          43.121
+        ],
+        [
+          124.043,
+          40.961
+        ],
+        [
+          119.521,
+          39.694
+        ],
+        [
+          114.836,
+          39.373
+        ],
+        [
+          110.184,
+          40.013
+        ],
+        [
+          105.759,
+          41.585
+        ],
+        [
+          101.746,
+          44.025
+        ],
+        [
+          98.315,
+          47.23
+        ],
+        [
+          95.607,
+          51.067
+        ],
+        [
+          93.736,
+          55.375
+        ],
+        [
+          92.781,
+          59.972
+        ],
+        [
+          92.781,
+          64.668
+        ],
+        [
+          93.736,
+          69.265
+        ],
+        [
+          95.607,
+          73.573
+        ],
+        [
+          98.315,
+          77.41
+        ],
+        [
+          101.746,
+          80.615
+        ],
+        [
+          105.759,
+          83.055
+        ],
+        [
+          110.184,
+          84.627
+        ],
+        [
+          114.836,
+          85.267
+        ],
+        [
+          119.521,
+          84.946
+        ],
+        [
+          124.043,
+          83.679
+        ],
+        [
+          128.213,
+          81.519
+        ],
+        [
+          131.855,
+          78.555
+        ],
+        [
+          132.02,
+          78.72
+        ],
+        [
+          132.02,
+          123
+        ],
+        [
+          0,
+          123
+        ],
+        [
+          0,
+          79.54
+        ],
+        [
+          0.655,
+          78.555
+        ],
+        [
+          -2.824,
+          81.41
+        ],
+        [
+          -6.794,
+          83.533
+        ],
+        [
+          -11.1,
+          84.839
+        ],
+        [
+          -15.58,
+          85.28
+        ],
+        [
+          -20.06,
+          84.839
+        ],
+        [
+          -24.366,
+          83.533
+        ],
+        [
+          -28.336,
+          81.41
+        ],
+        [
+          -31.815,
+          78.555
+        ],
+        [
+          -34.67,
+          75.076
+        ],
+        [
+          -36.793,
+          71.106
+        ],
+        [
+          -38.099,
+          66.8
+        ],
+        [
+          -38.54,
+          62.32
+        ],
+        [
+          -38.099,
+          57.84
+        ],
+        [
+          -36.793,
+          53.534
+        ],
+        [
+          -34.67,
+          49.564
+        ],
+        [
+          -31.815,
+          46.085
+        ],
+        [
+          -28.336,
+          43.23
+        ],
+        [
+          -24.366,
+          41.107
+        ],
+        [
+          -20.06,
+          39.801
+        ],
+        [
+          -15.58,
+          39.36
+        ],
+        [
+          -11.1,
+          39.801
+        ],
+        [
+          -6.794,
+          41.107
+        ],
+        [
+          -2.824,
+          43.23
+        ],
+        [
+          0.655,
+          46.085
+        ],
+        [
+          0,
+          45.92
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "git-hooks-first-hook-2",
+      "type": "line",
+      "x": 460.72,
+      "y": 386.1,
+      "width": 15.58,
+      "height": 31.16,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4.92,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-first-hook",
+        "git-hooks-pre"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 730568091,
+      "version": 1,
+      "versionNonce": 1246036872,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-left"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -15.58,
+          15.58
+        ],
+        [
+          0,
+          31.16
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "git-hooks-first-hook-3",
+      "type": "line",
+      "x": 477.94,
+      "y": 386.1,
+      "width": 15.58,
+      "height": 31.16,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4.92,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-first-hook",
+        "git-hooks-pre"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1552721165,
+      "version": 1,
+      "versionNonce": 1267165631,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-right"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          15.58,
+          15.58
+        ],
+        [
+          0,
+          31.16
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "x": 371.49,
+      "y": 496.725,
+      "width": 185.02,
+      "height": 42.55,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-pre-name",
+      "version": 1,
+      "seed": 342740588,
+      "versionNonce": 1828799336,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-pre"
+      ],
+      "fontFamily": 2,
+      "fontSize": 37,
+      "text": "pre-commit",
+      "originalText": "pre-commit",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 34
+    },
+    {
+      "id": "git-hooks-allowed",
+      "type": "arrow",
+      "x": 559,
+      "y": 347,
+      "width": 187,
+      "height": 174,
+      "strokeColor": "#4E7CF6",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 700952662,
+      "version": 1,
+      "versionNonce": 2132114560,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          0
+        ],
+        [
+          49.659,
+          -0.613
+        ],
+        [
+          54,
+          -2.412
+        ],
+        [
+          57.728,
+          -5.272
+        ],
+        [
+          60.588,
+          -9
+        ],
+        [
+          62.387,
+          -13.341
+        ],
+        [
+          63,
+          -18
+        ],
+        [
+          63,
+          -156
+        ],
+        [
+          63.613,
+          -160.659
+        ],
+        [
+          65.412,
+          -165
+        ],
+        [
+          68.272,
+          -168.728
+        ],
+        [
+          72,
+          -171.588
+        ],
+        [
+          76.341,
+          -173.387
+        ],
+        [
+          81,
+          -174
+        ],
+        [
+          187,
+          -174
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-data",
+        "sourceElement": "flow-data-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 647.755,
+      "y": 114.6,
+      "width": 76.49,
+      "height": 36.8,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-exit-ok",
+      "version": 1,
+      "seed": 21812571,
+      "versionNonce": 2003025809,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 32,
+      "text": "exit 0",
+      "originalText": "exit 0",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 29
+    },
+    {
+      "id": "git-hooks-denied",
+      "type": "arrow",
+      "x": 559,
+      "y": 428,
+      "width": 187,
+      "height": 209,
+      "strokeColor": "#EF6A5B",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 148795920,
+      "version": 1,
+      "versionNonce": 744232582,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          45,
+          0
+        ],
+        [
+          49.659,
+          0.613
+        ],
+        [
+          54,
+          2.412
+        ],
+        [
+          57.728,
+          5.272
+        ],
+        [
+          60.588,
+          9
+        ],
+        [
+          62.387,
+          13.341
+        ],
+        [
+          63,
+          18
+        ],
+        [
+          63,
+          191
+        ],
+        [
+          63.613,
+          195.659
+        ],
+        [
+          65.412,
+          200
+        ],
+        [
+          68.272,
+          203.728
+        ],
+        [
+          72,
+          206.588
+        ],
+        [
+          76.341,
+          208.387
+        ],
+        [
+          81,
+          209
+        ],
+        [
+          187,
+          209
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-sync",
+        "sourceElement": "flow-sync-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 637.53,
+      "y": 574.6,
+      "width": 102.94,
+      "height": 36.8,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-exit-failed",
+      "version": 1,
+      "seed": 1215359708,
+      "versionNonce": 902255900,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 32,
+      "text": "exit ≠ 0",
+      "originalText": "exit ≠ 0",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 29
+    },
+    {
+      "id": "git-hooks-result-0-box",
+      "type": "rectangle",
+      "x": 756,
+      "y": 89,
+      "width": 302,
+      "height": 168,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EAF7F0",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 605595748,
+      "version": 1,
+      "versionNonce": 17415544,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-0"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 20
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-result-0-badge-1",
+      "type": "ellipse",
+      "x": 880.03,
+      "y": 114.03,
+      "width": 53.94,
+      "height": 53.94,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#55B685",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 399035247,
+      "version": 1,
+      "versionNonce": 910616449,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-0-badge",
+        "git-hooks-result-0"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-circle",
+        "libraryElement": "status-success-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-result-0-badge-2",
+      "type": "line",
+      "x": 893.98,
+      "y": 141,
+      "width": 26.04,
+      "height": 18.6,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 247569109,
+      "version": 1,
+      "versionNonce": 872438232,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-0-badge",
+        "git-hooks-result-0"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          9.3,
+          9.3
+        ],
+        [
+          26.04,
+          -9.3
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "roundness": null,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-check",
+        "libraryElement": "status-success-check"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 787.02,
+      "y": 190.45,
+      "width": 239.96,
+      "height": 39.1,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-result-0-label",
+      "version": 1,
+      "seed": 177565435,
+      "versionNonce": 98001573,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-result-0"
+      ],
+      "fontFamily": 2,
+      "fontSize": 34,
+      "text": "Commit created",
+      "originalText": "Commit created",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 31
+    },
+    {
+      "id": "git-hooks-result-1-box",
+      "type": "rectangle",
+      "x": 756,
+      "y": 553,
+      "width": 302,
+      "height": 168,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#FDECEA",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 427327956,
+      "version": 1,
+      "versionNonce": 662615756,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-1"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "roundness": {
+        "type": 3,
+        "value": 20
+      },
+      "customData": {
+        "libraryItem": "boundary-system",
+        "sourceElement": "boundary-system-box"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-result-1-badge-1",
+      "type": "ellipse",
+      "x": 880.03,
+      "y": 578.03,
+      "width": 53.94,
+      "height": 53.94,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#EF6A5B",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 11788076,
+      "version": 1,
+      "versionNonce": 2009610305,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-1-badge",
+        "git-hooks-result-1"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "status-error",
+        "sourceElement": "status-error-circle",
+        "libraryElement": "status-error-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-result-1-badge-2",
+      "type": "line",
+      "x": 896.77,
+      "y": 594.77,
+      "width": 20.46,
+      "height": 20.46,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 431656598,
+      "version": 1,
+      "versionNonce": 1972274712,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-1-badge",
+        "git-hooks-result-1"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20.46,
+          20.46
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "customData": {
+        "libraryItem": "status-error",
+        "sourceElement": "status-error-cross-one",
+        "libraryElement": "status-error-cross-one"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-result-1-badge-3",
+      "type": "line",
+      "x": 896.77,
+      "y": 615.23,
+      "width": 20.46,
+      "height": 20.46,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1857928704,
+      "version": 1,
+      "versionNonce": 1951198255,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-result-1-badge",
+        "git-hooks-result-1"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          20.46,
+          -20.46
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "customData": {
+        "libraryItem": "status-error",
+        "sourceElement": "status-error-cross-two",
+        "libraryElement": "status-error-cross-two"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 847.455,
+      "y": 654.45,
+      "width": 119.09,
+      "height": 39.1,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-result-1-label",
+      "version": 1,
+      "seed": 753034575,
+      "versionNonce": 313292518,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-result-1"
+      ],
+      "fontFamily": 2,
+      "fontSize": 34,
+      "text": "Aborted",
+      "originalText": "Aborted",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 31
+    },
+    {
+      "id": "git-hooks-after-commit",
+      "type": "arrow",
+      "x": 1068,
+      "y": 173,
+      "width": 76,
+      "height": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 397009079,
+      "version": 1,
+      "versionNonce": 1394332087,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          76,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-sync",
+        "sourceElement": "flow-sync-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-post-plugin-1",
+      "type": "line",
+      "x": 1192.54,
+      "y": 133.22,
+      "width": 162.24,
+      "height": 154.44,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#C2D5FF",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-post-plugin",
+        "git-hooks-post"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1594399785,
+      "version": 1,
+      "versionNonce": 1701479317,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-puzzle"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          50.7,
+          0
+        ],
+        [
+          50.857,
+          -0.157
+        ],
+        [
+          48.141,
+          -3.466
+        ],
+        [
+          46.122,
+          -7.242
+        ],
+        [
+          44.88,
+          -11.339
+        ],
+        [
+          44.46,
+          -15.6
+        ],
+        [
+          44.88,
+          -19.861
+        ],
+        [
+          46.122,
+          -23.958
+        ],
+        [
+          48.141,
+          -27.734
+        ],
+        [
+          50.857,
+          -31.043
+        ],
+        [
+          54.166,
+          -33.759
+        ],
+        [
+          57.942,
+          -35.778
+        ],
+        [
+          62.039,
+          -37.02
+        ],
+        [
+          66.3,
+          -37.44
+        ],
+        [
+          70.561,
+          -37.02
+        ],
+        [
+          74.658,
+          -35.778
+        ],
+        [
+          78.434,
+          -33.759
+        ],
+        [
+          81.743,
+          -31.043
+        ],
+        [
+          84.459,
+          -27.734
+        ],
+        [
+          86.478,
+          -23.958
+        ],
+        [
+          87.72,
+          -19.861
+        ],
+        [
+          88.14,
+          -15.6
+        ],
+        [
+          87.72,
+          -11.339
+        ],
+        [
+          86.478,
+          -7.242
+        ],
+        [
+          84.459,
+          -3.466
+        ],
+        [
+          81.743,
+          -0.157
+        ],
+        [
+          81.9,
+          0
+        ],
+        [
+          125.58,
+          0
+        ],
+        [
+          125.58,
+          43.68
+        ],
+        [
+          125.423,
+          43.837
+        ],
+        [
+          121.958,
+          41.018
+        ],
+        [
+          117.992,
+          38.963
+        ],
+        [
+          113.69,
+          37.757
+        ],
+        [
+          109.234,
+          37.452
+        ],
+        [
+          104.809,
+          38.061
+        ],
+        [
+          100.6,
+          39.557
+        ],
+        [
+          96.783,
+          41.877
+        ],
+        [
+          93.519,
+          44.926
+        ],
+        [
+          90.943,
+          48.576
+        ],
+        [
+          89.163,
+          52.673
+        ],
+        [
+          88.255,
+          57.047
+        ],
+        [
+          88.255,
+          61.513
+        ],
+        [
+          89.163,
+          65.887
+        ],
+        [
+          90.943,
+          69.984
+        ],
+        [
+          93.519,
+          73.634
+        ],
+        [
+          96.783,
+          76.683
+        ],
+        [
+          100.6,
+          79.003
+        ],
+        [
+          104.809,
+          80.499
+        ],
+        [
+          109.234,
+          81.108
+        ],
+        [
+          113.69,
+          80.803
+        ],
+        [
+          117.992,
+          79.597
+        ],
+        [
+          121.958,
+          77.542
+        ],
+        [
+          125.423,
+          74.723
+        ],
+        [
+          125.58,
+          74.88
+        ],
+        [
+          125.58,
+          117
+        ],
+        [
+          0,
+          117
+        ],
+        [
+          0,
+          75.66
+        ],
+        [
+          0.623,
+          74.723
+        ],
+        [
+          -2.686,
+          77.439
+        ],
+        [
+          -6.462,
+          79.458
+        ],
+        [
+          -10.559,
+          80.7
+        ],
+        [
+          -14.82,
+          81.12
+        ],
+        [
+          -19.081,
+          80.7
+        ],
+        [
+          -23.178,
+          79.458
+        ],
+        [
+          -26.954,
+          77.439
+        ],
+        [
+          -30.263,
+          74.723
+        ],
+        [
+          -32.979,
+          71.414
+        ],
+        [
+          -34.998,
+          67.638
+        ],
+        [
+          -36.24,
+          63.541
+        ],
+        [
+          -36.66,
+          59.28
+        ],
+        [
+          -36.24,
+          55.019
+        ],
+        [
+          -34.998,
+          50.922
+        ],
+        [
+          -32.979,
+          47.146
+        ],
+        [
+          -30.263,
+          43.837
+        ],
+        [
+          -26.954,
+          41.121
+        ],
+        [
+          -23.178,
+          39.102
+        ],
+        [
+          -19.081,
+          37.86
+        ],
+        [
+          -14.82,
+          37.44
+        ],
+        [
+          -10.559,
+          37.86
+        ],
+        [
+          -6.462,
+          39.102
+        ],
+        [
+          -2.686,
+          41.121
+        ],
+        [
+          0.623,
+          43.837
+        ],
+        [
+          0,
+          43.68
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "git-hooks-post-plugin-2",
+      "type": "line",
+      "x": 1233.88,
+      "y": 176.9,
+      "width": 14.82,
+      "height": 29.64,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4.68,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-post-plugin",
+        "git-hooks-post"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 1174523283,
+      "version": 1,
+      "versionNonce": 1730952652,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-left"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -14.82,
+          14.82
+        ],
+        [
+          0,
+          29.64
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "id": "git-hooks-post-plugin-3",
+      "type": "line",
+      "x": 1250.26,
+      "y": 176.9,
+      "width": 14.82,
+      "height": 29.64,
+      "angle": 0,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4.68,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "groupIds": [
+        "git-hooks-post-plugin",
+        "git-hooks-post"
+      ],
+      "frameId": null,
+      "roundness": null,
+      "seed": 822541573,
+      "version": 1,
+      "versionNonce": 1726896123,
+      "isDeleted": false,
+      "boundElements": null,
+      "updated": 1797831643000,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "component-plugin",
+        "libraryElement": "component-plugin-right"
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          14.82,
+          14.82
+        ],
+        [
+          0,
+          29.64
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null
+    },
+    {
+      "type": "text",
+      "x": 1144.425,
+      "y": 286.45,
+      "width": 185.15,
+      "height": 39.1,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-post-name",
+      "version": 1,
+      "seed": 1695068021,
+      "versionNonce": 1286884059,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-post"
+      ],
+      "fontFamily": 2,
+      "fontSize": 34,
+      "text": "post-commit",
+      "originalText": "post-commit",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 31
+    },
+    {
+      "id": "git-hooks-already-committed",
+      "type": "arrow",
+      "x": 1237,
+      "y": 349,
+      "width": 0,
+      "height": 211,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 4,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 1441270045,
+      "version": 1,
+      "versionNonce": 1579523401,
+      "isDeleted": false,
+      "groupIds": [],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          211
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": "triangle",
+      "customData": {
+        "libraryItem": "flow-sync",
+        "sourceElement": "flow-sync-arrow"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 1088.53,
+      "y": 432.6,
+      "width": 102.94,
+      "height": 36.8,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-post-failure",
+      "version": 1,
+      "seed": 1135859821,
+      "versionNonce": 13537446,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [],
+      "fontFamily": 2,
+      "fontSize": 32,
+      "text": "exit ≠ 0",
+      "originalText": "exit ≠ 0",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 29
+    },
+    {
+      "id": "git-hooks-retained-1",
+      "type": "ellipse",
+      "x": 1206.55,
+      "y": 574.55,
+      "width": 60.9,
+      "height": 60.9,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "#55B685",
+      "fillStyle": "solid",
+      "strokeWidth": 3,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 561292247,
+      "version": 1,
+      "versionNonce": 1496521959,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-retained",
+        "git-hooks-kept"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-circle",
+        "libraryElement": "status-success-circle"
+      },
+      "frameId": null,
+      "roundness": null,
+      "updated": 1797831643000
+    },
+    {
+      "id": "git-hooks-retained-2",
+      "type": "line",
+      "x": 1222.3,
+      "y": 605,
+      "width": 29.4,
+      "height": 21,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "fillStyle": "solid",
+      "strokeWidth": 5,
+      "strokeStyle": "solid",
+      "roughness": 0,
+      "opacity": 100,
+      "angle": 0,
+      "seed": 947778157,
+      "version": 1,
+      "versionNonce": 1534436030,
+      "isDeleted": false,
+      "groupIds": [
+        "git-hooks-retained",
+        "git-hooks-kept"
+      ],
+      "boundElements": null,
+      "link": null,
+      "locked": false,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10.5,
+          10.5
+        ],
+        [
+          29.4,
+          -10.5
+        ]
+      ],
+      "startBinding": null,
+      "endBinding": null,
+      "lastCommittedPoint": null,
+      "startArrowhead": null,
+      "endArrowhead": null,
+      "roundness": null,
+      "customData": {
+        "libraryItem": "status-success",
+        "sourceElement": "status-success-check",
+        "libraryElement": "status-success-check"
+      },
+      "frameId": null,
+      "updated": 1797831643000
+    },
+    {
+      "type": "text",
+      "x": 1141.59,
+      "y": 654.45,
+      "width": 190.82,
+      "height": 39.1,
+      "strokeColor": "#1F2937",
+      "backgroundColor": "transparent",
+      "strokeWidth": 1,
+      "strokeStyle": "solid",
+      "roundness": null,
+      "fillStyle": "solid",
+      "id": "git-hooks-kept-label",
+      "version": 1,
+      "seed": 67087581,
+      "versionNonce": 862178167,
+      "updated": 1797831643000,
+      "frameId": null,
+      "locked": false,
+      "boundElements": null,
+      "isDeleted": false,
+      "link": null,
+      "angle": 0,
+      "opacity": 100,
+      "roughness": 0,
+      "groupIds": [
+        "git-hooks-kept"
+      ],
+      "fontFamily": 2,
+      "fontSize": 34,
+      "text": "Commit kept",
+      "originalText": "Commit kept",
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.15,
+      "containerId": null,
+      "autoResize": true,
+      "baseline": 31
+    }
+  ]
+}
