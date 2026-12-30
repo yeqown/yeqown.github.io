@@ -31,7 +31,7 @@ https://github.com/alex-shpak/hugo-book
 	<meta itemprop="description" content="解释 Redis Sentinel 的职责边界、节点监控与分布式故障转移，并提供本地实验和生产排障方法。">
 	<meta itemprop="datePublished" content="2026-08-03T00:00:00+08:00">
 	<meta itemprop="dateModified" content="2026-08-03T00:00:00+08:00">
-	<meta itemprop="wordCount" content="3573">
+	<meta itemprop="wordCount" content="3543">
 	<meta itemprop="keywords" content="Redis,Sentinel,高可用,故障转移,分布式">
 
 <title>Redis Sentinel：故障检测、自动切主与参数调优 · Yeqown</title>
@@ -42,7 +42,7 @@ https://github.com/alex-shpak/hugo-book
 
 
   <script defer src="/fuse.min.js"></script>
-  <script defer src="/en.search.min.d5cc43c075eace7db1d92f3fdcb3487cd04201f4bd8f0a9585c9c2241ffab33b.js" integrity="sha256-1cxDwHXqzn2x2S8/3LNIfNBCAfS9jwqVhcnCJB/6szs=" crossorigin="anonymous"></script>
+  <script defer src="/en.search.min.562a5b0865d358fbc5d4afa264ad3a3a6bd6b840c5d57576469d854b0a4c779b.js" integrity="sha256-VipbCGXTWPvF1K&#43;iZK06OmvWuEDF1XV2Rp2FSwpMd5s=" crossorigin="anonymous"></script>
 
 
 
@@ -174,6 +174,7 @@ https://github.com/alex-shpak/hugo-book
     alt="Master 宕机后，客户端发往旧地址的 GET、SET 和 INCR 均失败。Replica A 和 B 存活，但复制链路已断开，两个副本都保持 Replica 角色。"
     style="display: block; width: 100%; height: auto;"
   />
+  <figcaption>Master 宕机后，副本存活但无法自动接管</figcaption>
 </figure>
 <p>要看懂 Sentinel，可以跟着一次完整的故障转移往下走：多个 Sentinel 如何交换判断并授权其中一个执行切换，新 Master 怎样被选出，整个复制组又如何接受新拓扑。本文先划清职责边界，再沿这条路径拆解原理；第三节转向 Sentinel 本身，说明这些独立进程如何发现同伴并协调行动。随后用本地三 Redis、三 Sentinel 环境观察关键状态，最后落到参数取舍和生产排障。</p>
 <p>如果还不熟悉主从复制，可以先读<a href="/2020/03/29/redis%e4%b8%bb%e4%bb%8e%e5%a4%8d%e5%88%b6/">《Redis 主从复制》</a>。本文的机制说明基于 Redis 8.10.0 和源码 commit <code>5279a8d44818a5ca51e9abb91a9b8ce481d3c88b</code>；实验结果均按实际操作记录，避免把依赖运行环境的现象写成定论。</p>
@@ -986,58 +987,45 @@ https://github.com/alex-shpak/hugo-book
 <blockquote class='book-hint '>
 <p>完整配置请先看 Redis 官方的 <a href="https://github.com/redis/redis/blob/5279a8d44818a5ca51e9abb91a9b8ce481d3c88b/sentinel.conf">Redis 8.10.0 <code>sentinel.conf</code></a>；参数细节和版本变化以 <a href="https://redis.io/docs/latest/operate/oss_and_stack/management/sentinel/">Redis Sentinel 官方文档</a> 为准。</p>
 </blockquote><p>本节只保留会直接改变故障判定、故障转移或新 Master 选择结果的参数。认证、目录、脚本、DNS、NAT 和 TLS 等部署配置不在这里展开。表中的重要程度是本文针对生产环境的判断，不是 Redis 官方评级；本节没有“低”级参数。</p>
+<p>下面参数名省略了共同的 <code>sentinel</code> 前缀；<code>replica-priority</code> 写在 <code>redis.conf</code>。完整命令格式见本节末尾的配置示例。</p>
 <table>
 	<thead>
 			<tr>
-					<th>参数</th>
-					<th>重要程度</th>
-					<th>Redis 8.10.0 默认值 / 推荐起点</th>
-					<th>作用</th>
-					<th>生产注意事项</th>
+					<th>参数（重要程度）</th>
+					<th>默认值 / 推荐起点</th>
+					<th>作用与生产注意事项</th>
 			</tr>
 	</thead>
 	<tbody>
 			<tr>
-					<td><code>sentinel monitor &lt;name&gt; &lt;host&gt; &lt;port&gt; &lt;quorum&gt;</code></td>
-					<td>高</td>
+					<td><code>monitor</code>（高）</td>
 					<td>无默认；三个 Sentinel 推荐 quorum <code>2</code></td>
-					<td>创建监控组，并规定形成 ODOWN 所需的同意数</td>
-					<td>quorum 先控制 ODOWN；如果高于多数派，也会抬高执行者的授权门槛</td>
+					<td>创建监控组并设定 ODOWN 的 quorum。若 quorum 高于多数派，执行者也需要更多选票。</td>
 			</tr>
 			<tr>
-					<td><code>sentinel down-after-milliseconds &lt;name&gt; &lt;ms&gt;</code></td>
-					<td>高</td>
+					<td><code>down-after-milliseconds</code>（高）</td>
 					<td>默认 <code>30000 ms</code>；稳定同地域网络可从 <code>10000 ms</code> 起测</td>
-					<td>节点持续没有可接受响应达到该时长后进入 SDOWN</td>
-					<td>过小容易把网络抖动、宿主机暂停或 Redis 主线程阻塞当成故障，过大则延迟切换</td>
+					<td>持续无可接受响应后标记 SDOWN。值太小容易误判抖动、暂停或 Redis 主线程阻塞；太大则延迟切换。</td>
 			</tr>
 			<tr>
-					<td><code>sentinel master-reboot-down-after-period &lt;name&gt; &lt;ms&gt;</code></td>
-					<td>中</td>
+					<td><code>master-reboot-</code><br><code>down-after-period</code>（中）</td>
 					<td>默认及推荐起点 <code>0</code></td>
-					<td>Master 重启后，Sentinel 接受 <code>-LOADING</code> 响应的最长时间</td>
-					<td><code>0</code> 表示持续接受 <code>-LOADING</code>，不会因此发起切换；设置非零值前要先测出正常加载耗时</td>
+					<td>Master 重启后接受 <code>-LOADING</code> 的最长时间。<code>0</code> 表示持续接受；设置非零值前应测量正常加载耗时。</td>
 			</tr>
 			<tr>
-					<td><code>sentinel failover-timeout &lt;name&gt; &lt;ms&gt;</code></td>
-					<td>高</td>
+					<td><code>failover-timeout</code>（高）</td>
 					<td>默认及推荐起点 <code>180000 ms</code></td>
-					<td>控制故障转移重试、晋升超时判断和 Replica 重配期限</td>
-					<td>它不是一次切换的简单总时限；直接调小可能让仍在推进的故障转移重复进入新轮次</td>
+					<td>控制重试、晋升超时判断和 Replica 重配期限。它不是一次切换的总时限；调小可能重复进入新轮次。</td>
 			</tr>
 			<tr>
-					<td><code>sentinel parallel-syncs &lt;name&gt; &lt;count&gt;</code></td>
-					<td>中</td>
+					<td><code>parallel-syncs</code>（中）</td>
 					<td>默认及推荐起点 <code>1</code></td>
-					<td>新 Master 产生后，同时重配的 Replicas 数量</td>
-					<td>调高可以加快拓扑恢复，但会让更多只读节点同时不可用，并集中消耗新 Master 的资源</td>
+					<td>限制同时重配的 Replicas 数量。调高可加速恢复，也会让更多只读节点同时不可用并增加新 Master 负担。</td>
 			</tr>
 			<tr>
-					<td><code>replica-priority</code></td>
-					<td>高</td>
+					<td><code>replica-priority</code>（高）</td>
 					<td>默认 <code>100</code>；按候选能力设置正整数</td>
-					<td>Sentinel 对候选 Replicas 排序时，数值较小者优先</td>
-					<td>该参数写在 <code>redis.conf</code>；<code>0</code> 表示永不晋升，也会减少可用候选</td>
+					<td>候选 Replica 按值从小到大排序；<code>0</code> 禁止晋升，也会减少可用候选。</td>
 			</tr>
 	</tbody>
 </table>
